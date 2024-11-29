@@ -30,7 +30,7 @@ install_frontend:
   stage: install
   script:
     - cd frontend
-    - npm install
+    - yarn
   artifacts:
     paths:
       - frontend/node_modules/
@@ -40,7 +40,7 @@ build_frontend:
   stage: build
   script:
     - cd frontend
-    - npm run build
+    - yarn build
   artifacts:
     paths:
       - frontend/dist/

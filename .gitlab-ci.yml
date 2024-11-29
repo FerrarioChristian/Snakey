@@ -21,7 +21,7 @@ install_backend:
   stage: install
   script:
     - cd backend
-    - npm ci
+    - yarn install
   artifacts:
     paths:
       - backend/node_modules/
@@ -30,7 +30,7 @@ install_frontend:
   stage: install
   script:
     - cd frontend
-    - npm ci
+    - npm install
   artifacts:
     paths:
       - frontend/node_modules/

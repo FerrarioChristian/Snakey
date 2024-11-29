@@ -11,6 +11,12 @@
 # https://hub.docker.com/r/library/node/tags/
 image: node:latest
 
+stages:
+  - install
+  - test
+  - build
+  - deploy
+
 install_backend:
   stage: install
   script:

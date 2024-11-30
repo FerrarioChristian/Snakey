@@ -5,7 +5,10 @@
   "license": "MIT",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.ts"
+    "dev": "nodemon index.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "docs": "jsdoc -c jsdoc.json"
   },
   "type": "module",
   "dependencies": {
@@ -14,7 +17,10 @@
     "socket.io": "^4.5.3"
   },
   "devDependencies": {
+    "@eslint/js": "^9.16.0",
     "eslint": "^9.16.0",
+    "globals": "^15.12.0",
+    "jsdoc": "^4.0.4",
     "nodemon": "^2.0.20"
   }
 }

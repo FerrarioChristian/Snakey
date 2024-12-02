@@ -38,14 +38,14 @@ install_frontend:
 
 
 # Build del frontend
-build_frontend:
-  stage: build
-  script:
-    - cd frontend
-    - yarn build
-  artifacts:
-    paths:
-      - frontend/dist/
+# build_frontend:
+#   stage: build
+#   script:
+#     - cd frontend
+#     - yarn build
+#   artifacts:
+#     paths:
+#       - frontend/dist/
 
 # Genera documetazione del backend e pubblica su GitLab Pages
 docs_backend:

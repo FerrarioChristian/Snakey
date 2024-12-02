@@ -1,3 +1,16 @@
+/**
+ * @module startingPositions
+ * @file startingPositions.js
+ * @description Definisce le posizioni iniziali e lo stato di gioco per i giocatori e il cibo.
+ */
+
+/**
+ * Genera lo stato iniziale del gioco, inclusi i giocatori e il cibo.
+ * @returns {Object} Stato iniziale del gioco.
+ * @property {Object} player1 - Stato del giocatore 1, incluse velocità e corpo.
+ * @property {Object} player2 - Stato del giocatore 2, incluse velocità e corpo.
+ * @property {Object} food - Posizione del cibo (inizialmente vuoto).
+ */
 export const startingPositions = () => ({
   player1: {
     velocity: { x: 1, y: 0 },

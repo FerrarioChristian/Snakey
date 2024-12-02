@@ -13,27 +13,29 @@ image: node:latest
 
 stages:
   - install
-  - test
+  - verify
   - build
+  - docs
   - deploy
 
 install_backend:
   stage: install
   script:
     - cd backend
-    - yarn install
-  artifacts:
-    paths:
-      - backend/node_modules/
+    - yarn install --frozen-lockfile
+  # artifacts:
+  #   paths:
+  #     - backend/node_modules/
 
 install_frontend:
   stage: install
   script:
     - cd frontend
-    - yarn
-  artifacts:
-    paths:
-      - frontend/node_modules/
+    - yarn install --frozen-lockfile
+  # artifacts:
+  #   paths:
+  #     - frontend/node_modules/
+
 
 # Build del frontend
 build_frontend:
@@ -44,3 +46,18 @@ build_frontend:
   artifacts:
     paths:
       - frontend/dist/
+
+# Genera documetazione del backend e pubblica su GitLab Pages
+docs_backend:
+  stage: docs
+  script:
+    - cd backend
+    - yarn docs
+    - mv docs ../public/backend
+  artifacts:
+    paths:
+      - public/
+  only:
+    - main
+
+

@@ -1,3 +1,13 @@
+/**
+ * @file movements.js
+ * @description Contiene le funzioni che gestiscono i movimenti dei giocatori nel gioco.
+ */
+
+/**
+ * Muove i corpi dei giocatori in base alla loro velocità. 
+ * La testa del corpo si muove nella direzione definita dalla velocità, mentre la coda del corpo viene rimossa.
+ * @param {Object} gameState - Lo stato corrente del gioco.
+ */
 export const moveBody = (gameState) => {
   gameState.player1.body.pop();
   gameState.player1.body.unshift({
@@ -12,6 +22,13 @@ export const moveBody = (gameState) => {
   });
 };
 
+/**
+ * Cambia la velocità di un giocatore in base alla direzione inviata dal client.
+ * La funzione aggiorna la velocità del giocatore in base ai tasti freccia premuti.
+ * @param {Object} gameState - Lo stato corrente del gioco.
+ * @param {string} id - L'ID del giocatore che sta effettuando il movimento.
+ * @param {string} data - La direzione in cui il giocatore vuole muoversi (ArrowUp, ArrowDown, ArrowLeft, ArrowRight).
+ */
 export const changeVelocity = (gameState, id, data) => {
   if (id === gameState.player1.id) {
     if (data === "ArrowUp") {

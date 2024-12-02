@@ -1,3 +1,9 @@
+/**
+ * @module index
+ * @file index.js
+ * @description Gestisce la logica principale del server per un gioco multiplayer, inclusa la gestione delle connessioni dei giocatori e del ciclo di gioco.
+ */
+
 import io from "./helpers/connection.js";
 import { initNewGame, nextFrame } from "./game/gameInterface.js";
 import { changeVelocity } from "./game/movements.js";
@@ -9,6 +15,11 @@ let readyPlayers = 0;
 
 const FPS = 6;
 const LOOP_INTERVAL = 1000 / FPS;
+
+/**
+ * Gestisce la connessione di un nuovo giocatore.
+ * @param {Object} socket - Oggetto socket della connessione del giocatore.
+ */
 
 const connected = (socket) => {
   if (playerNumber === 0) {
@@ -30,15 +41,25 @@ const connected = (socket) => {
     console.log("Too many players, new connection refused");
   }
 
+  /**
+   * Gestisce la disconnessione di un giocatore.
+   */
   socket.on("disconnect", () => {
     playerNumber--;
     console.log("User " + socket.id + " disconnected, number of players: " + playerNumber);
   });
 
+  /**
+   * Gestisce il movimento del giocatore.
+   * @param {Object} data - Dati relativi al movimento del giocatore.
+   */
   socket.on("playerMoved", (data) => {
     changeVelocity(gameState, socket.id, data);
   });
 
+  /**
+   * Avvia una nuova partita quando entrambi i giocatori sono pronti.
+   */
   socket.on("newGame", () => {
     readyPlayers++;
     console.log(`Player ${socket.id} is ready. (${readyPlayers}/2)`);
@@ -55,6 +76,10 @@ const connected = (socket) => {
   });
 };
 
+/**
+ * Gestisce il game loop
+ * Verifica le condizioni di vittoria e aggiorna lo stato del gioco.
+ */
 const loop = () => {
   if (playerNumber < 2) {
     clearInterval(interval);
@@ -80,4 +105,5 @@ const loop = () => {
   }
 };
 
+// Assegna il gestore dell'evento "connection" al socket server
 io.on("connection", connected);

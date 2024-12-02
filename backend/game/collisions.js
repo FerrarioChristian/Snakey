@@ -1,6 +1,19 @@
+/**
+ * @file collision.js
+ * @description Gestisce la logica delle collisioni nel gioco, inclusi i bordi, il cibo, il corpo del nemico e le collisioni con sé stessi.
+ */
 import newFood from "./food.js";
 import { borderCollision, equalPosition } from "../helpers/utilities.js";
 
+/**
+ * Controlla tutte le collisioni nel gioco e determina il vincitore (se applicabile).
+ * @param {Object} gameState - Lo stato corrente del gioco.
+ * @returns {number} Il risultato della collisione: 
+ * - `0` se non c'è una collisione.
+ * - `1` se il giocatore 1 perde.
+ * - `2` se il giocatore 2 perde.
+ * - `3` se entrambi i giocatori perdono.
+ */
 export const checkCollision = (gameState) => {
   checkFoodCollision(gameState);
 
@@ -30,11 +43,22 @@ export const checkCollision = (gameState) => {
   return 0;
 };
 
+/**
+ * Controlla se la testa di un giocatore collide con il corpo del nemico.
+ * @param {Object} head - La posizione della testa del giocatore.
+ * @param {Object} enemy - Stato del giocatore nemico.
+ * @returns {boolean} `true` se c'è una collisione, altrimenti `false`.
+ */
 const checkBodyCollision = (head, enemy) => {
   if (enemy.body.find((elem) => equalPosition(elem, head))) return true;
   return false;
 };
 
+/**
+ * Controlla se un giocatore collide con sé stesso.
+ * @param {Object} player - Stato del giocatore.
+ * @returns {boolean} `true` se c'è una collisione con sé stesso, altrimenti `false`.
+ */
 const checkSelfCollision = (player) => {
   if (
     player.body.find(
@@ -47,6 +71,11 @@ const checkSelfCollision = (player) => {
   return false;
 };
 
+/**
+ * Controlla se un giocatore collide con i bordi del campo.
+ * @param {Object} player - Stato del giocatore.
+ * @returns {boolean} `true` se c'è una collisione con i bordi, altrimenti `false`.
+ */
 const checkBorderCollision = (player) => {
   if (borderCollision(player.body[0])) {
     return true;
@@ -54,6 +83,10 @@ const checkBorderCollision = (player) => {
   return false;
 };
 
+/**
+ * Controlla se un giocatore collide con il cibo e aggiorna il gioco se necessario.
+ * @param {Object} gameState - Lo stato corrente del gioco.
+ */
 const checkFoodCollision = (gameState) => {
   if (equalPosition(gameState.player1.body[0], gameState.food)) {
     newFood(gameState);

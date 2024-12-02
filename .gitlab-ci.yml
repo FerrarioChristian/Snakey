@@ -46,7 +46,9 @@ docs_backend:
   script:
     - cd backend
     - yarn docs
-    - mv docs ../public/backend
+    - ls -la
+    - mv docs ../public
+  pages: true
   artifacts:
     paths:
       - public/

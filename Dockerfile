@@ -1,13 +1,31 @@
+# Usa un'immagine Node come base
 FROM node:latest
 
 WORKDIR /
 
-ARG srcDir="backend"
-
-COPY $srcDir/package.json .
-COPY $srcDir/yarn.lock .
-
+# --- Installazione Backend ---
+# Copia i file del backend e installa le dipendenze
+ARG backendDir="backend"
+COPY $backendDir/package.json $backendDir/yarn.lock ./backend/
+WORKDIR /backend
 RUN yarn install --frozen-lockfile
-COPY $srcDir/ .
-EXPOSE 3000
-CMD ["node", "index.js"]
+
+WORKDIR /
+
+# --- Installazione e Build Frontend ---
+# Copia i file del frontend e installa le dipendenze
+ARG frontendDir="frontend"
+COPY $frontendDir/package.json $frontendDir/yarn.lock ./frontend/
+WORKDIR /frontend
+RUN yarn install --frozen-lockfile
+
+WORKDIR /
+
+# Copia il codice sorgente
+COPY $backendDir ./backend
+COPY $frontendDir ./frontend
+
+# Esponi le porte necessarie
+EXPOSE 3000 5173
+
+CMD cd /backend && node index.js & cd /frontend && yarn start

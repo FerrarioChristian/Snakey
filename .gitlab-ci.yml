@@ -1,6 +1,8 @@
 # Official framework image. Look for the different tagged releases at:
 # https://hub.docker.com/r/library/node/tags/
 image: node:latest
+services:
+  - docker:dind
 
 stages:
   - build # install avrebbe più senso
@@ -78,4 +80,11 @@ docs_backend:
   only:
     - main
 
-
+release_docker:
+  stage: release
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+  #only:
+  # - main

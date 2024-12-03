@@ -3,14 +3,16 @@
 image: node:latest
 
 stages:
-  - install
+  - build # install avrebbe più senso
   - verify
+  - test
+  - package
+  - release
   - docs
-  - build
   - deploy
 
 install_backend:
-  stage: install
+  stage: build
   script:
     - cd backend
     - yarn install --frozen-lockfile
@@ -20,7 +22,7 @@ install_backend:
     expire_in: 1 hour
 
 install_frontend:
-  stage: install
+  stage: build
   script:
     - cd frontend
     - yarn install --frozen-lockfile
@@ -31,7 +33,7 @@ install_frontend:
 
 # Build del frontend
 build_frontend:
-  stage: build
+  stage: package
   script:
     - cd frontend
     - yarn build
@@ -39,6 +41,24 @@ build_frontend:
     paths:
       - frontend/dist/
     expire_in: 1 hour
+  dependencies:
+    - install_frontend
+
+verify_backend:
+  stage: verify
+  script:
+    - cd backend
+    - yarn lint
+  dependencies:
+    - install_backend
+
+verify_frontend:
+  stage: verify
+  script:
+    - cd frontend
+    - yarn lint
+  dependencies:
+    - install_frontend
 
 # Genera documetazione del backend e pubblica su GitLab Pages
 docs_backend:

@@ -28,4 +28,4 @@ COPY $frontendDir ./frontend
 # Esponi le porte necessarie
 EXPOSE 3000 5173
 
-CMD cd /backend && node index.js & cd /frontend && yarn start
+CMD cd /backend && node index.js & cd /frontend && yarn dev

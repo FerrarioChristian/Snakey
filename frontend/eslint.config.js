@@ -5,8 +5,16 @@ import pluginReact from "eslint-plugin-react";
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
-  {files: ["**/*.{js,mjs,cjs,jsx}"]},
-  {languageOptions: { globals: globals.browser }},
+  {
+    ignores: ["node_modules/", "dist/", "coverage/", "docs/"],
+  },
+  { files: ["**/*.{js,mjs,cjs,jsx}"] },
+  {
+    languageOptions: { globals: globals.browser },
+    settings: {
+      react: { version: "detect" },
+    },
+  },
   pluginJs.configs.recommended,
   pluginReact.configs.flat.recommended,
 ];

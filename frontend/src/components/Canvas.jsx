@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import PropTypes from "prop-types";
 import { socket } from "../socket";
 
 function Canvas({ winner, setWinner }) {
@@ -25,6 +26,11 @@ function Canvas({ winner, setWinner }) {
     </CenteredDiv>
   );
 }
+
+Canvas.propTypes = {
+  winner: PropTypes.string,
+  setWinner: PropTypes.func,
+};
 
 const CenteredDiv = styled.div`
   width: 100%;

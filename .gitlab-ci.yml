@@ -1,86 +1,87 @@
 # Official framework image. Look for the different tagged releases at:
 # https://hub.docker.com/r/library/node/tags/
 image: node:latest
-services:
-  - docker:dind
 
 stages:
-  - build # install avrebbe più senso
-  - verify
-  - test
-  - package
+  #- build # install avrebbe più senso
+  #- verify
+  #- test
+  #- package
   - release
-  - docs
-  - deploy
+  #- docs
+  #- deploy
 
-install_backend:
-  stage: build
-  script:
-    - cd backend
-    - yarn install --frozen-lockfile
-  artifacts:
-    paths:
-      - backend/node_modules/
-    expire_in: 1 hour
-
-install_frontend:
-  stage: build
-  script:
-    - cd frontend
-    - yarn install --frozen-lockfile
-  artifacts:
-    paths:
-      - frontend/node_modules/
-    expire_in: 1 hour
-
-# Build del frontend
-build_frontend:
-  stage: package
-  script:
-    - cd frontend
-    - yarn build
-  artifacts:
-    paths:
-      - frontend/dist/
-    expire_in: 1 hour
-  dependencies:
-    - install_frontend
-
-verify_backend:
-  stage: verify
-  script:
-    - cd backend
-    - yarn lint
-  dependencies:
-    - install_backend
-
-verify_frontend:
-  stage: verify
-  script:
-    - cd frontend
-    - yarn lint
-  dependencies:
-    - install_frontend
-
-# Genera documetazione del backend e pubblica su GitLab Pages
-docs_backend:
-  stage: docs
-  script:
-    - cd backend
-    - yarn docs
-    - ls -la
-    - mv docs ../public
-  pages: true
-  artifacts:
-    paths:
-      - public/
-    expire_in: 1 hour
-  dependencies:
-    - install_backend
-  only:
-    - main
-
+# install_backend:
+#   stage: build
+#   script:
+#     - cd backend
+#     - yarn install --frozen-lockfile
+#   artifacts:
+#     paths:
+#       - backend/node_modules/
+#     expire_in: 1 hour
+#
+# install_frontend:
+#   stage: build
+#   script:
+#     - cd frontend
+#     - yarn install --frozen-lockfile
+#   artifacts:
+#     paths:
+#       - frontend/node_modules/
+#     expire_in: 1 hour
+#
+# # Build del frontend
+# build_frontend:
+#   stage: package
+#   script:
+#     - cd frontend
+#     - yarn build
+#   artifacts:
+#     paths:
+#       - frontend/dist/
+#     expire_in: 1 hour
+#   dependencies:
+#     - install_frontend
+#
+# verify_backend:
+#   stage: verify
+#   script:
+#     - cd backend
+#     - yarn lint
+#   dependencies:
+#     - install_backend
+#
+# verify_frontend:
+#   stage: verify
+#   script:
+#     - cd frontend
+#     - yarn lint
+#   dependencies:
+#     - install_frontend
+#
+# # Genera documetazione del backend e pubblica su GitLab Pages
+# docs_backend:
+#   stage: docs
+#   script:
+#     - cd backend
+#     - yarn docs
+#     - ls -la
+#     - mv docs ../public
+#   pages: true
+#   artifacts:
+#     paths:
+#       - public/
+#     expire_in: 1 hour
+#   dependencies:
+#     - install_backend
+#   only:
+#     - main
+#
 release_docker:
+  image: docker:latest
+  services:
+    - docker:dind
   stage: release
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY

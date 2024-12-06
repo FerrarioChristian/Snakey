@@ -9,7 +9,7 @@ stages:
   #- package
   - release
   #- docs
-  #- deploy
+  - deploy
 
 # install_backend:
 #   stage: build
@@ -100,20 +100,13 @@ deploy_docker:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $RASPBERRY_HOST >> ~/.ssh/known_hosts
   script:
-    # Connettiti al Raspberry ed esegui i comandi necessari
-    - ssh user@$RASPBERRY_HOST << EOF
-        # Effettua il login al registro container GitLab
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-
-        # Stoppa ed elimina il vecchio container
-        docker stop my_container || true
-        docker rm my_container || true
-
-        # Scarica la nuova immagine Docker
-        docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-
-        # Avvia il container con la nuova immagine
-        docker run -d --name my_container -p 5173:5173 -p 3000:3000 $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-      EOF
+    - |
+      ssh user@$RASPBERRY_HOST "
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY && \
+        docker stop my_consistent_container || true && \
+        docker rm my_consistent_container || true && \
+        docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA && \
+        docker run -d --name my_consistent_container -p 5173:5173 -p 3000:3000 $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      "
   #only:
   # - main

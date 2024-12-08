@@ -1,6 +1,5 @@
 # Usa un'immagine Node come base
-FROM node:latest
-
+FROM node:lts
 WORKDIR /
 
 # --- Installazione Backend ---

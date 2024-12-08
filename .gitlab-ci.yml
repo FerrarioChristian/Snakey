@@ -3,83 +3,97 @@
 image: node:latest
 
 stages:
-  #- build # install avrebbe più senso
-  #- verify
-  #- test
-  #- package
+  - build # install avrebbe più senso
+  - verify
+  - test
+  - package
   - release
-  #- docs
+  - docs
   - deploy
 
-# install_backend:
-#   stage: build
-#   script:
-#     - cd backend
-#     - yarn install --frozen-lockfile
-#   artifacts:
-#     paths:
-#       - backend/node_modules/
-#     expire_in: 1 hour
-#
-# install_frontend:
-#   stage: build
-#   script:
-#     - cd frontend
-#     - yarn install --frozen-lockfile
-#   artifacts:
-#     paths:
-#       - frontend/node_modules/
-#     expire_in: 1 hour
-#
-# # Build del frontend
-# build_frontend:
-#   stage: package
-#   script:
-#     - cd frontend
-#     - yarn build
-#   artifacts:
-#     paths:
-#       - frontend/dist/
-#     expire_in: 1 hour
-#   dependencies:
-#     - install_frontend
-#
-# verify_backend:
-#   stage: verify
-#   script:
-#     - cd backend
-#     - yarn lint
-#   dependencies:
-#     - install_backend
-#
-# verify_frontend:
-#   stage: verify
-#   script:
-#     - cd frontend
-#     - yarn lint
-#   dependencies:
-#     - install_frontend
-#
-# # Genera documetazione del backend e pubblica su GitLab Pages
-# docs_backend:
-#   stage: docs
-#   script:
-#     - cd backend
-#     - yarn docs
-#     - ls -la
-#     - mv docs ../public
-#   pages: true
-#   artifacts:
-#     paths:
-#       - public/
-#     expire_in: 1 hour
-#   dependencies:
-#     - install_backend
-#   only:
-#     - main
-#
-#
+install_backend:
+  # Job per l'installazione delle dipendenze del backend
+  # --frozen-lockfile garantisce che il file yarn.lock non venga modificato durante l'installazione
+  # e che vengano installate solo le versioni delle dipendenze presenti nel file.
+  stage: build
+  script:
+    - cd backend
+    - yarn install --frozen-lockfile
+  artifacts:
+    # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
+    paths:
+      - backend/node_modules/
+    expire_in: 1 hour
 
+install_frontend:
+  # Job per l'installazione delle dipendenze del frontend
+  # --frozen-lockfile garantisce che il file yarn.lock non venga modificato durante l'installazione
+  # e che vengano installate solo le versioni delle dipendenze presenti nel file.
+  stage: build
+  script:
+    - cd frontend
+    - yarn install --frozen-lockfile
+  artifacts:
+    # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
+    paths:
+      - frontend/node_modules/
+    expire_in: 1 hour
+
+build_frontend:
+  # Job per la build del frontend
+  stage: package
+  script:
+    - cd frontend
+    - yarn build
+  artifacts:
+    # Salvataggio della cartella dist contenente i file statici generati durante la build
+    paths:
+      - frontend/dist/
+    expire_in: 1 hour
+  dependencies:
+    - install_frontend
+  only:
+    - main
+
+verify_backend:
+  # Job per la verifica del backend, in questo caso si esegue solo il linting del codice
+  # per garantire che rispetti le regole di stile definite
+  stage: verify
+  script:
+    - cd backend
+    - yarn lint
+  dependencies:
+    - install_backend
+
+verify_frontend:
+  # Job per la verifica del frontend, in questo caso si esegue solo il linting del codice
+  # per garantire che rispetti le regole di stile definite
+  stage: verify
+  script:
+    - cd frontend
+    - yarn lint
+  dependencies:
+    - install_frontend
+
+docs_backend:
+  # Job per la generazione della documentazione del backend a partire dal codice sorgente utilizzando JSDoc
+  # La cartella contenente la documentazione viene spostata nella cartella public per essere pubblicata
+  # come pagina web su GitLab Pages
+  stage: docs
+  script:
+    - cd backend
+    - yarn docs
+    - ls -la
+    - mv docs ../public
+  pages: true
+  artifacts:
+    paths:
+      - public/
+    expire_in: 1 hour
+  dependencies:
+    - install_backend
+  only:
+    - main
 
 release_docker:
   # Stage per il rilascio dell'immagine Docker
@@ -96,8 +110,8 @@ release_docker:
     # Push dell'immagine Docker nel registry GitLab
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
   # Esecuzione solo in caso di commit sul branch main
-  #only:
-  # - main
+  only:
+    - main
 
 deploy_docker:
   # Stage per il deploy dell'immagine Docker sul Raspberry Pi
@@ -129,5 +143,5 @@ deploy_docker:
         docker run -d --name my_consistent_container -p 5173:5173 -p 3000:3000 $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
       "
   # Esecuzione solo in caso di commit sul branch main
-  #only:
-  # - main
+  only:
+    - main

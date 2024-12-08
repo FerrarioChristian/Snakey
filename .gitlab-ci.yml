@@ -12,39 +12,52 @@ stages:
   - deploy
 
 install_backend:
+  # Job per l'installazione delle dipendenze del backend
+  # --frozen-lockfile garantisce che il file yarn.lock non venga modificato durante l'installazione
+  # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
   script:
     - cd backend
     - yarn install --frozen-lockfile
   artifacts:
+    # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
       - backend/node_modules/
     expire_in: 1 hour
 
 install_frontend:
+  # Job per l'installazione delle dipendenze del frontend
+  # --frozen-lockfile garantisce che il file yarn.lock non venga modificato durante l'installazione
+  # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
   script:
     - cd frontend
     - yarn install --frozen-lockfile
   artifacts:
+    # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
       - frontend/node_modules/
     expire_in: 1 hour
 
-# Build del frontend
 build_frontend:
+  # Job per la build del frontend
   stage: package
   script:
     - cd frontend
     - yarn build
   artifacts:
+    # Salvataggio della cartella dist contenente i file statici generati durante la build
     paths:
       - frontend/dist/
     expire_in: 1 hour
   dependencies:
     - install_frontend
+  only:
+    - main
 
 verify_backend:
+  # Job per la verifica del backend, in questo caso si esegue solo il linting del codice
+  # per garantire che rispetti le regole di stile definite
   stage: verify
   script:
     - cd backend
@@ -53,6 +66,8 @@ verify_backend:
     - install_backend
 
 verify_frontend:
+  # Job per la verifica del frontend, in questo caso si esegue solo il linting del codice
+  # per garantire che rispetti le regole di stile definite
   stage: verify
   script:
     - cd frontend
@@ -60,8 +75,10 @@ verify_frontend:
   dependencies:
     - install_frontend
 
-# Genera documetazione del backend e pubblica su GitLab Pages
 docs_backend:
+  # Job per la generazione della documentazione del backend a partire dal codice sorgente utilizzando JSDoc
+  # La cartella contenente la documentazione viene spostata nella cartella public per essere pubblicata
+  # come pagina web su GitLab Pages
   stage: docs
   script:
     - cd backend
@@ -78,4 +95,53 @@ docs_backend:
   only:
     - main
 
+release_docker:
+  # Stage per il rilascio dell'immagine Docker
+  image: docker:latest
+  services:
+    # Utilizzo del servizio Docker-in-Docker per la build dell'immagine all'interno di un container
+    - docker:dind
+  stage: release
+  script:
+    # Login al registry GitLab utilizzando le variabili d'ambiente fornite da GitLab
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    # Build dell'immagine Docker per l'architettura ARM64 (adatta al Raspberry Pi)
+    - docker build --platform linux/arm64 -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
+    # Push dell'immagine Docker nel registry GitLab
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+  # Esecuzione solo in caso di commit sul branch main
+  only:
+    - main
 
+deploy_docker:
+  # Stage per il deploy dell'immagine Docker sul Raspberry Pi
+  image: alpine:latest
+  stage: deploy
+  before_script:
+    # Installazione del client SSH per consentire l'accesso al Raspberry Pi
+    - apk add --no-cache openssh-client
+    # Creazione della directory .ssh e inserimento della chiave privata per l'accesso al Raspberry Pi
+    - mkdir -p ~/.ssh
+    # Decodifica della chiave privata fornita come variabile d'ambiente
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    # Impostazione dei permessi per la chiave privata
+    - chmod 600 ~/.ssh/id_rsa
+    # Aggiunta del Raspberry Pi al file known_hosts per evitare la richiesta di conferma durante la connessione SSH
+    - ssh-keyscan -H $RASPBERRY_HOST >> ~/.ssh/known_hosts
+  script:
+    # Connessione al Raspberry Pi tramite SSH ed esecuzione dei comandi per il deploy:
+    # - Login al registry GitLab
+    # - Stop e rimozione di un eventuale container già in esecuzione
+    # - Pull dell'immagine Docker dal registry GitLab
+    # - Avvio di un nuovo container con l'immagine Docker appena scaricata e mappatura delle porte 5173 e 3000
+    - |
+      ssh $RASPBERRY_USER@$RASPBERRY_HOST "
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY && \
+        docker stop my_consistent_container || true && \
+        docker rm my_consistent_container || true && \
+        docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA && \
+        docker run -d --name my_consistent_container -p 5173:5173 -p 3000:3000 $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      "
+  # Esecuzione solo in caso di commit sul branch main
+  only:
+    - main

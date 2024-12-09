@@ -55,16 +55,41 @@ yarn install
 # Avviare il client
 yarn start
 ```
+
+## Struttura Pipeline 
+
+La pipeline è composta da 7 fasi (stage) il cui scopo è garantire la qualità, del software per la produzione, attraverso una serie di controlli automatizzati che includono build, test statici (della sintassi), test dinamici (delle performance), test unitari (dell'applicazione),  e distribuzione controllata. Le fasi vengono dettagliate di seguito.
+
 ## Stage: Verify (Dynamic)
 
 Nella fase verify della pipeline, per la parte di test dinamico utilizziamo Lighthouse per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
+
+## Stage: Verify (Static)
+
+Viene effettuato un controllo sulla sintassi del codice dell'app, tramite eslint.
 
 ## Stage: Test
 
 La pipeline nello stage test esegue i test unitari utilizzando Vitest per verificare il corretto funzionamento delle seguenti classi e relative funzioni: gameInterface (initNewGame, nextFrame), movements (moveBody, changeVelocity), food (newFood), e collisions (checkCollision). Ogni funzione è testata per coprire diversi scenari, come la corretta inizializzazione dello stato di gioco, l'aggiornamento delle posizioni e delle velocità dei giocatori, la generazione di cibo in posizioni valide e l'individuazione delle collisioni tra i giocatori, i bordi o altri oggetti nel gioco.
 
+## Stage: Build
 
-## Test and Deploy
+Vengono installate tutte le librerie necessarie (tramite relativi package.json separatamente per backend e frontend) al funzionamento dell'applicazione.
+
+## Stage: Package
+
+Viene effettuata la build (yarn build) del progetto.
+
+## Stage: Docs
+
+Viene generata la documentazione del backend a partire dal codice sorgente utilizzando JSDoc, e successivamente viene caricata su GitLab Pages.
+
+
+## Stage: Release
+
+Viene rilasciata l'immagine docker, disponibile nel container registry di gitlab.
+
+## Stage: Deploy
 
 Use the built-in continuous integration in GitLab.
 

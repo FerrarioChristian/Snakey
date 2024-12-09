@@ -2,8 +2,7 @@
 
 Progetto di Processo e Svilluppo del Software per l'anno accademico 2024/2025.
 
-Il sito deployato è disponibile [a questo link.](http://locale.ferraa.it:5173)  
-NB: Il progetto è stato deployato su un server locale, quindi potrebbe non essere sempre disponibile. Inoltre, è necessario aprire due finestre del browser in quanto il gioco richiede almeno due giocatori.
+Link alla repository: https://gitlab.com/chri.fer.emi/2024_assignment2_snakey
 
 ### Membri del gruppo:
 
@@ -56,45 +55,45 @@ yarn install
 yarn start
 ```
 
-## Struttura Pipeline 
+## Struttura Pipeline
 
-La pipeline è composta da 7 fasi (stage) il cui scopo è garantire la qualità, del software per la produzione, attraverso una serie di controlli automatizzati che includono build, test statici (della sintassi), test dinamici (delle performance), test unitari (dell'applicazione),  e distribuzione controllata. Le fasi vengono dettagliate di seguito.
-
-## Stage: Verify (Dynamic)
-
-Nella fase verify della pipeline, per la parte di test dinamico utilizziamo Lighthouse per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
-
-## Stage: Verify (Static)
-
-Viene effettuato un controllo sulla sintassi del codice dell'app, tramite eslint.
-
-## Stage: Test
-
-La pipeline nello stage test esegue i test unitari utilizzando Vitest per verificare il corretto funzionamento delle seguenti classi e relative funzioni: gameInterface (initNewGame, nextFrame), movements (moveBody, changeVelocity), food (newFood), e collisions (checkCollision). Ogni funzione è testata per coprire diversi scenari, come la corretta inizializzazione dello stato di gioco, l'aggiornamento delle posizioni e delle velocità dei giocatori, la generazione di cibo in posizioni valide e l'individuazione delle collisioni tra i giocatori, i bordi o altri oggetti nel gioco.
+La pipeline è composta da 7 stage, il cui scopo è garantire la qualità del software per la produzione, attraverso una serie di controlli automatizzati che includono build, test statici, test dinamici (delle performance), test unitari (dell'applicazione), e distribuzione controllata.  
+Le fasi vengono dettagliate di seguito.
 
 ## Stage: Build
 
-Vengono installate tutte le librerie necessarie (tramite relativi package.json separatamente per backend e frontend) al funzionamento dell'applicazione.
+In questo stage viene effettuata l'installazione delle dipendenze del progetto frontend e backend, utilizzando `yarn install --frozen-lockfile`, per garantire che il progetto possa essere compilato correttamente.
+
+Il flag `--frozen-lockfile` garantisce che le dipendenze siano installate esattamente come specificato nel file yarn.lock, evitando così che vengano installate versioni diverse delle dipendenze in base all'ambiente di esecuzione.
+
+## Stage: Verify
+
+Lo stage verify è composto da due tipologie di test: test statici e test dinamici.
+
+Per la parte di test statici è stato utilizzato [ESLint](https://eslint.org) per verificare la correttezza del codice sorgente, in particolare per garantire che il codice rispetti le regole di stile e per identificare eventuali errori di sintassi e logica.
+
+Per la parte di test dinamico è stato utilizzato [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview?hl=en) per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
+
+## Stage: Test
+
+La pipeline nello stage test esegue i test unitari utilizzando [Vitest](https://vitest.dev) per verificare il corretto funzionamento delle seguenti classi e relative funzioni: gameInterface (initNewGame, nextFrame), movements (moveBody, changeVelocity), food (newFood), e collisions (checkCollision).
+
+Ogni funzione è testata per coprire diversi scenari, come la corretta inizializzazione dello stato di gioco, l'aggiornamento delle posizioni e delle velocità dei giocatori, la generazione di cibo in posizioni valide e l'individuazione delle collisioni tra i giocatori, i bordi o altri oggetti nel gioco.
 
 ## Stage: Package
 
-Viene effettuata la build (yarn build) del progetto.
+Nello stage package viene effettuata la build del progetto frontend, utilizzando yarn build, per generare i file statici da distribuire. Questo stage genera come artefatto la cartella dist contenente i file necessari per il deploy.
 
 ## Stage: Docs
 
-Viene generata la documentazione del backend a partire dal codice sorgente utilizzando JSDoc, e successivamente viene caricata su GitLab Pages.
-
+In questo stage viene generata la documentazione del backend a partire dal codice sorgente utilizzando [JSDoc](https://jsdoc.app), e successivamente viene pubblicata su GitLab Pages a [questo link](https://2024-assignment2-snakey-56cfba.gitlab.io) .
 
 ## Stage: Release
 
-Viene rilasciata l'immagine docker, disponibile nel container registry di gitlab.
+Nello stage release viene creata un immagine Docker contenente il server e il client, e viene pubblicata su GitLab Container Registry. Questo permette di distribuire il progetto in un ambiente isolato e portatile, garantendo che il software funzioni correttamente in qualsiasi ambiente Docker compatibile.
 
 ## Stage: Deploy
 
-Use the built-in continuous integration in GitLab.
+Lo stage deploy effettua il deploy del progetto su un server locale, accedendo tramite SSH e facendo il pull dell'immagine Docker dal GitLab Container Registry. Il progetto è disponibile [a questo link.](http://locale.ferraa.it:5173)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+NB: Il progetto è stato deployato su un server locale, quindi potrebbe non essere sempre disponibile. Inoltre, è necessario aprire due finestre del browser in quanto il gioco richiede almeno due giocatori.

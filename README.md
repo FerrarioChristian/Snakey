@@ -55,6 +55,14 @@ yarn install
 # Avviare il client
 yarn start
 ```
+## Stage: Verify (Dynamic)
+
+Nella fase verify della pipeline, per la parte di test dinamico utilizziamo Lighthouse per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
+
+## Stage: Test
+
+La pipeline nello stage test esegue i test unitari utilizzando Vitest per verificare il corretto funzionamento delle seguenti classi e relative funzioni: gameInterface (initNewGame, nextFrame), movements (moveBody, changeVelocity), food (newFood), e collisions (checkCollision). Ogni funzione è testata per coprire diversi scenari, come la corretta inizializzazione dello stato di gioco, l'aggiornamento delle posizioni e delle velocità dei giocatori, la generazione di cibo in posizioni valide e l'individuazione delle collisioni tra i giocatori, i bordi o altri oggetti nel gioco.
+
 
 ## Test and Deploy
 

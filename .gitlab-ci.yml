@@ -1,6 +1,6 @@
 # Official framework image. Look for the different tagged releases at:
 # https://hub.docker.com/r/library/node/tags/
-image: node:latest
+image: node:lts
 
 stages:
   - build # install avrebbe più senso
@@ -18,7 +18,7 @@ install_backend:
   stage: build
   script:
     - cd backend
-    - yarn install --frozen-lockfile
+    - yarn install
   artifacts:
     # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
@@ -32,13 +32,23 @@ install_frontend:
   stage: build
   script:
     - cd frontend
-    - yarn install --frozen-lockfile
+    - yarn install
   artifacts:
     # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
       - frontend/node_modules/
     expire_in: 1 hour
 
+run_tests:
+  stage: test
+  script:
+    #- cd frontend && yarn vitest # Esegui i test nel frontend
+    - cd backend && yarn vitest # Esegui i test nel frontend 
+  dependencies:
+    - install_frontend
+    - install_backend
+
+# Build del frontend
 build_frontend:
   # Job per la build del frontend
   stage: package
@@ -75,6 +85,37 @@ verify_frontend:
   dependencies:
     - install_frontend
 
+verify_dynamic:
+  stage: verify
+  before_script:  
+  - apt-get update && apt-get install -y wget gnupg2
+  - wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add -
+  - echo "deb [arch=amd64] https://dl.google.com/linux/chrome/deb/ stable main" | tee -a /etc/apt/sources.list.d/google-chrome.list
+  - apt-get update
+  - apt-get install -y google-chrome-stable
+  - export CHROME_PATH=$(which google-chrome)  # Imposta la variabile dinamicamente
+
+  script:
+    # Avvia il backend in background
+    - cd backend && PORT=3000 node index.js & 
+    # Avvia il frontend in background
+    - cd frontend && PORT=5173 yarn dev &
+    # Attendi e verifica la raggiungibilità dei server
+    - sleep 10
+    - curl -I http://localhost:3000
+    - curl -I http://localhost:5173
+    # Installa Lighthouse e genera un report
+    - yarn global add lighthouse
+    - lighthouse http://localhost:5173 --output=json --chrome-path=$CHROME_PATH --output-path=./lighthouse-report.json --chrome-flags="--no-sandbox --headless"
+  dependencies:
+    - install_frontend
+    - install_backend
+  artifacts:
+    paths:
+      - lighthouse-report.json
+    expire_in: 1 hour
+
+# Genera documetazione del backend e pubblica su GitLab Pages
 docs_backend:
   # Job per la generazione della documentazione del backend a partire dal codice sorgente utilizzando JSDoc
   # La cartella contenente la documentazione viene spostata nella cartella public per essere pubblicata

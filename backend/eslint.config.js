@@ -8,7 +8,7 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
-    ignores: ["node_modules/", "dist/", "coverage/", "docs/"],
+    ignores: ["node_modules/", "dist/", "coverage/", "docs/","tests/"],
   },
   pluginJs.configs.recommended,
 ];

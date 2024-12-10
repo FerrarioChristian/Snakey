@@ -6,7 +6,7 @@ import pluginReact from "eslint-plugin-react";
 /** @type {import('eslint').Linter.Config[]} */
 export default [
   {
-    ignores: ["node_modules/", "dist/", "coverage/", "docs/"],
+    ignores: ["node_modules/", "dist/", "coverage/", "docs/","tests/"],
   },
   { files: ["**/*.{js,mjs,cjs,jsx}"] },
   {

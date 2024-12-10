@@ -8,7 +8,8 @@
     "dev": "nodemon index.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "docs": "jsdoc -c jsdoc.json"
+    "docs": "jsdoc -c jsdoc.json",
+    "test": "vitest"
   },
   "type": "module",
   "dependencies": {
@@ -23,6 +24,7 @@
     "jsdoc": "^4.0.4",
     "minami": "^1.2.3",
     "nodemon": "^2.0.20",
-    "taffydb": "^2.7.3"
+    "taffydb": "^2.7.3",
+    "vitest": "^0.33.0"
   }
 }

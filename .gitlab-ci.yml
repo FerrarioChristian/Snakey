@@ -17,22 +17,17 @@ install_backend:
   # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
   cache:
-    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (file package.json o yarn.lock)
+    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
       files:
-        - backend/package.json
         - backend/yarn.lock
     paths:
-      - backend/node_modules/
+      - backend/.yarn-cache/
   script:
     - cd backend
-    - |
-      if [ ! -d "backend/node_modules" ] || [ "$(ls -A backend/node_modules)" ]; then
-        echo "node_modules not found or chache is invalid, running yarn install..."
-        yarn install --frozen-lockfile
-      else 
-        echo "node_modules cache found, skipping yarn install..."
-      fi
+    - echo 'yarn-offline-mirror ".yarn-cache/"' >> .yarnrc
+    - echo 'yarn-offline-mirror-pruning true' >> .yarnrc
+    - yarn install --frozen-lockfile --no-progress
   artifacts:
     # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
@@ -45,22 +40,17 @@ install_frontend:
   # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
   cache:
-    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (file package.json o yarn.lock)
+    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
       files:
-        - frontend/package.json
         - frontend/yarn.lock
     paths:
-      - frontend/node_modules/
+      - frontend/.yarn-cache/
   script:
     - cd frontend
-    - |
-      if [ ! -d "frontend/node_modules" ] || [ "$(ls -A frontend/node_modules)" ]; then
-        echo "node_modules not found or chache is invalid, running yarn install..."
-        yarn install --frozen-lockfile
-      else 
-        echo "node_modules cache found, skipping yarn install..."
-      fi
+    - echo 'yarn-offline-mirror ".yarn-cache/"' >> .yarnrc
+    - echo 'yarn-offline-mirror-pruning true' >> .yarnrc
+    - yarn install --frozen-lockfile --no-progress
   artifacts:
     # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:

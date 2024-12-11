@@ -87,6 +87,11 @@ verify_frontend:
 
 verify_dynamic:
   stage: verify
+  needs:
+    - verify_frontend
+    - verify_backend
+    - install_frontend
+    - install_backend
   before_script:  
   - apt-get update && apt-get install -y wget gnupg2
   - wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add -
@@ -94,7 +99,6 @@ verify_dynamic:
   - apt-get update
   - apt-get install -y google-chrome-stable
   - export CHROME_PATH=$(which google-chrome)  # Imposta la variabile dinamicamente
-
   script:
     # Avvia il backend in background
     - cd backend && PORT=3000 node index.js & 
@@ -107,9 +111,6 @@ verify_dynamic:
     # Installa Lighthouse e genera un report
     - yarn global add lighthouse
     - lighthouse http://localhost:5173 --output=json --chrome-path=$CHROME_PATH --output-path=./lighthouse-report.json --chrome-flags="--no-sandbox --headless"
-  dependencies:
-    - install_frontend
-    - install_backend
   artifacts:
     paths:
       - lighthouse-report.json

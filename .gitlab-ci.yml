@@ -3,7 +3,7 @@
 image: node:lts
 
 stages:
-  - build # install avrebbe più senso
+  - build # install ha più senso
   - verify
   - test
   - package
@@ -16,9 +16,23 @@ install_backend:
   # --frozen-lockfile garantisce che il file yarn.lock non venga modificato durante l'installazione
   # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
+  cache:
+    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (file package.json o yarn.lock)
+    key:
+      files:
+        - backend/package.json
+        - backend/yarn.lock
+    paths:
+      - backend/node_modules/
   script:
     - cd backend
-    - yarn install
+    - |
+      if [ ! -d "backend/node_modules" ] || [ "$(ls -A backend/node_modules)" ]; then
+        echo "node_modules not found or chache is invalid, running yarn install..."
+        yarn install --frozen-lockfile
+      else 
+        echo "node_modules cache found, skipping yarn install..."
+      fi
   artifacts:
     # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
@@ -30,40 +44,28 @@ install_frontend:
   # --frozen-lockfile garantisce che il file yarn.lock non venga modificato durante l'installazione
   # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
+  cache:
+    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (file package.json o yarn.lock)
+    key:
+      files:
+        - frontend/package.json
+        - frontend/yarn.lock
+    paths:
+      - frontend/node_modules/
   script:
     - cd frontend
-    - yarn install
+    - |
+      if [ ! -d "frontend/node_modules" ] || [ "$(ls -A frontend/node_modules)" ]; then
+        echo "node_modules not found or chache is invalid, running yarn install..."
+        yarn install --frozen-lockfile
+      else 
+        echo "node_modules cache found, skipping yarn install..."
+      fi
   artifacts:
     # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
     paths:
       - frontend/node_modules/
     expire_in: 1 hour
-
-run_tests:
-  stage: test
-  script:
-    #- cd frontend && yarn vitest # Esegui i test nel frontend
-    - cd backend && yarn vitest # Esegui i test nel frontend 
-  dependencies:
-    - install_frontend
-    - install_backend
-
-# Build del frontend
-build_frontend:
-  # Job per la build del frontend
-  stage: package
-  script:
-    - cd frontend
-    - yarn build
-  artifacts:
-    # Salvataggio della cartella dist contenente i file statici generati durante la build
-    paths:
-      - frontend/dist/
-    expire_in: 1 hour
-  dependencies:
-    - install_frontend
-  only:
-    - main
 
 verify_backend:
   # Job per la verifica del backend, in questo caso si esegue solo il linting del codice
@@ -116,6 +118,31 @@ verify_dynamic:
       - lighthouse-report.json
     expire_in: 1 hour
 
+run_tests:
+  stage: test
+  script:
+    #- cd frontend && yarn vitest # Esegui i test nel frontend
+    - cd backend && yarn vitest # Esegui i test nel frontend 
+  dependencies:
+    - install_frontend
+    - install_backend
+
+# Build del frontend
+build_frontend:
+  # Job per la build del frontend
+  stage: package
+  script:
+    - cd frontend
+    - yarn build
+  artifacts:
+    # Salvataggio della cartella dist contenente i file statici generati durante la build
+    paths:
+      - frontend/dist/
+    expire_in: 1 hour
+  dependencies:
+    - install_frontend
+  only:
+    - main
 # Genera documetazione del backend e pubblica su GitLab Pages
 docs_backend:
   # Job per la generazione della documentazione del backend a partire dal codice sorgente utilizzando JSDoc
@@ -139,7 +166,7 @@ docs_backend:
 
 release_docker:
   # Stage per il rilascio dell'immagine Docker
-  image: docker:latest
+  image: docker:stable
   services:
     # Utilizzo del servizio Docker-in-Docker per la build dell'immagine all'interno di un container
     - docker:dind

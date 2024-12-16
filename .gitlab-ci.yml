@@ -126,7 +126,7 @@ build_frontend:
   dependencies:
     - install_frontend
   only:
-    -pipeline
+    - pipeline
     - main
 
 docs_backend:

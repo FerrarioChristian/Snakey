@@ -1,6 +1,6 @@
 # Official framework image. Look for the different tagged releases at:
 # https://hub.docker.com/r/library/node/tags/
-image: node:lts
+image: node:22-alpine
 
 stages:
   - build # install ha più senso
@@ -78,6 +78,7 @@ verify_frontend:
     - install_frontend
 
 verify_dynamic:
+  image: node:lts
   stage: verify
   needs:
     - verify_frontend

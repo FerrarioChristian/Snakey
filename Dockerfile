@@ -1,5 +1,5 @@
 # Usa un'immagine Node come base
-FROM node:lts
+FROM node:22-alpine
 WORKDIR /
 
 # --- Installazione Backend ---

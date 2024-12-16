@@ -1,31 +1,25 @@
-# Usa un'immagine Node come base
-FROM node:22-alpine
-WORKDIR /
-
-# --- Installazione Backend ---
-# Copia i file del backend e installa le dipendenze
-ARG backendDir="backend"
-COPY $backendDir/package.json $backendDir/yarn.lock ./backend/
+# Fase 1: Costruzione del backend
+FROM node:22-alpine AS backend
 WORKDIR /backend
-RUN yarn install --frozen-lockfile
+# Copia i file del backend e installa solo le dipendenze di produzione
+COPY backend/package.json backend/yarn.lock ./
+RUN yarn install --frozen-lockfile --production
+COPY backend ./
 
-WORKDIR /
+# Fase 2: Immagine finale con Nginx per il frontend e Node.js per il backend
+FROM nginx:alpine
 
-# --- Installazione e Build Frontend ---
-# Copia i file del frontend e installa le dipendenze
-ARG frontendDir="frontend"
-COPY $frontendDir/package.json $frontendDir/yarn.lock ./frontend/
-WORKDIR /frontend
-RUN yarn install --frozen-lockfile
+# Copia la cartella "dist" pre-costruita dalla pipeline
+COPY frontend/dist /usr/share/nginx/html
 
-WORKDIR /
+# Copia il backend dalla fase precedente
+COPY --from=backend /backend /backend
 
-# Copia il codice sorgente
-COPY $backendDir ./backend
-COPY $frontendDir ./frontend
+# Configurazione di Nginx
+COPY nginx.conf /etc/nginx/nginx.conf
 
 # Esponi le porte necessarie
-EXPOSE 3000 5173
+EXPOSE 80 3000
 
-# Avvia il server backend e il server frontend
-CMD cd /backend && node index.js & cd /frontend && yarn dev
+# Avvia backend e Nginx simultaneamente
+CMD sh -c "node /backend/index.js & nginx -g 'daemon off;'"

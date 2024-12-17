@@ -61,6 +61,7 @@ verify_backend:
     paths:
       - backend/.yarn-cache/
       - backend/node_modules/
+    policy: pull # Usa la cache se presente, ma non la aggiorna
   script:
     - cd backend
     - yarn lint
@@ -78,6 +79,7 @@ verify_frontend:
     paths:
       - frontend/.yarn-cache/
       - frontend/node_modules/
+    policy: pull # Usa la cache se presente, ma non la aggiorna
   script:
     - cd frontend
     - yarn lint
@@ -92,12 +94,14 @@ verify_dynamic:
       paths:
         - frontend/.yarn-cache/
         - frontend/node_modules/
+      policy: pull # Usa la cache se presente, ma non la aggiorna
     - key:
         files:
           - backend/yarn.lock
       paths:
         - backend/.yarn-cache/
         - backend/node_modules/
+      policy: pull # Usa la cache se presente, ma non la aggiorna
   needs:
     - verify_frontend
     - verify_backend

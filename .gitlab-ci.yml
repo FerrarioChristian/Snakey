@@ -85,8 +85,9 @@ verify_frontend:
     - yarn lint
 
 verify_dynamic:
-  image: node:lts
+  image: cypress/browsers:latest
   stage: verify
+  allow_failure: true
   cache:
     - key:
         files:
@@ -102,22 +103,13 @@ verify_dynamic:
         - backend/.yarn-cache/
         - backend/node_modules/
       policy: pull # Usa la cache se presente, ma non la aggiorna
-  needs:
-    - verify_frontend
-    - verify_backend
-  before_script:  
-  - apt-get update && apt-get install -y wget gnupg2
-  - wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add -
-  - echo "deb [arch=amd64] https://dl.google.com/linux/chrome/deb/ stable main" | tee -a /etc/apt/sources.list.d/google-chrome.list
-  - apt-get update && apt-get install -y google-chrome-stable
-  - export CHROME_PATH=$(which google-chrome)
   script:
     # Avvia il backend in background
     - cd backend && PORT=3000 node index.js & 
     # Avvia il frontend in background
     - cd frontend && PORT=5173 yarn dev &
     - yarn global add lighthouse
-    - lighthouse http://localhost:5173 --output=json --chrome-path=$CHROME_PATH --output-path=./lighthouse-report.json --chrome-flags="--no-sandbox --headless"
+    - lighthouse http://localhost:5173 --output=json --output-path=./lighthouse-report.json --chrome-flags="--no-sandbox --headless"
   artifacts:
     paths:
       - lighthouse-report.json

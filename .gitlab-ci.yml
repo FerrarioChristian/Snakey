@@ -5,7 +5,8 @@ image: node:22-alpine
 stages:
   - build # install ha più senso
   - verify
-  - test
+  - unit_test
+  - integration_test
   - package
   - release
   - docs
@@ -103,14 +104,22 @@ verify_dynamic:
       - lighthouse-report.json
     expire_in: 1 hour
 
-run_tests:
-  stage: test
+unit_tests:
+  stage: unit_test
   script:
-    #- cd frontend && yarn vitest # Esegui i test nel frontend
-    - cd backend && yarn vitest # Esegui i test nel frontend 
+    - cd backend && yarn test:unit # Esegui i test nel frontend 
   dependencies:
     - install_frontend
     - install_backend
+
+integration_tests:
+  stage: integration_test
+  script:
+    - cd backend && yarn test:integration # Esegui i test nel frontend 
+  dependencies:
+    - install_frontend
+    - install_backend
+
 
 # Build del frontend
 build_frontend:

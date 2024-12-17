@@ -110,17 +110,17 @@ verify_dynamic:
   cache:
     - key:
         files:
-          - frontend/yarn.lock
-      paths:
-        - frontend/.yarn-cache/
-        - frontend/node_modules/
-      policy: pull # Usa la cache se presente, ma non la aggiorna
-    - key:
-        files:
           - backend/yarn.lock
       paths:
         - backend/.yarn-cache/
         - backend/node_modules/
+      policy: pull # Usa la cache se presente, ma non la aggiorna
+    - key:
+        files:
+          - frontend/yarn.lock
+      paths:
+        - frontend/.yarn-cache/
+        - frontend/node_modules/
       policy: pull # Usa la cache se presente, ma non la aggiorna
   script:
     # Avvia il backend in background

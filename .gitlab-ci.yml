@@ -1,7 +1,25 @@
 # Official framework image. Look for the different tagged releases at:
 # https://hub.docker.com/r/library/node/tags/
 image: node:22-alpine
+cache:
+    # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
+    key:
+      files:
+        - backend/yarn.lock
+    paths:
+      - backend/.yarn-cache/
+      - backend/node_modules/
 
+cache:
+    # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
+    key:
+      files:
+        - backend/yarn.lock
+    paths:
+      - backend/.yarn-cache/
+      - backend/node_modules/
+
+      
 stages:
   - build # install ha più senso
   - verify_dynamic

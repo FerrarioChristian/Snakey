@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import styled from "styled-components";
 import { useEffect } from "react";
 import Canvas from "./components/Canvas";
 import { init, render, winnerToText } from "./gameEngine";
@@ -38,11 +39,18 @@ function App() {
   }, []);
 
   return (
-    <div id="gameScreen">
+    <MainContainer id="gameScreen">
       <Title />
       <Canvas winner={winner} setWinner={setWinner} />
-    </div>
+    </MainContainer>
   );
 }
+
+const MainContainer = styled.div`
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
 
 export default App;

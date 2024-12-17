@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { moveBody, changeVelocity } from '../game/movements.js';
+import { moveBody, changeVelocity } from '../../game/movements.js';
 
 describe('movements', () => {
   // Test per la funzione `moveBody`

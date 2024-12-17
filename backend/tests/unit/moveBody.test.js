@@ -1,19 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
-import { nextFrame } from '../game/gameInterface';
-import { changeVelocity, moveBody } from '../game/movements';
-import { checkCollision } from '../game/collisions';
-import { startingPositions } from "../helpers/startingPositions.js";
+import { nextFrame } from '../../game/gameInterface';
+import { changeVelocity, moveBody } from '../../game/movements';
+import { checkCollision } from '../../game/collisions';
+import { startingPositions } from "../../helpers/startingPositions.js";
 
-vi.mock('../game/movements', () => ({
+vi.mock('../../game/movements', () => ({
   moveBody: vi.fn(),
   changeVelocity: vi.fn(),
 }));
 
-vi.mock('../game/collisions', () => ({
+vi.mock('../../game/collisions', () => ({
   checkCollision: vi.fn(() => 0),  // Assumi che non ci siano collisioni
 }));
 
-vi.mock('../game/food', () => ({
+vi.mock('../../game/food', () => ({
   default: vi.fn(),
 }));
 

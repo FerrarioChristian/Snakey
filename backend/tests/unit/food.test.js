@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import newFood from '../game/food.js';
+import newFood from '../../game/food.js';
 
 describe('newFood', () => {
   it('genera una nuova posizione per il cibo all\'interno dei limiti validi', () => {

@@ -1,17 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { initNewGame, nextFrame } from '../game/gameInterface.js';
-import * as foodModule from '../game/food.js';
-import * as movementsModule from '../game/movements.js';
-import * as collisionsModule from '../game/collisions.js';
-import { startingPositions } from '../helpers/startingPositions.js';
+import { initNewGame, nextFrame } from '../../game/gameInterface.js';
+import * as foodModule from '../../game/food.js';
+import * as movementsModule from '../../game/movements.js';
+import * as collisionsModule from '../../game/collisions.js';
+import { startingPositions } from '../../helpers/startingPositions.js';
 
 // Mock del modulo con export default
-vi.mock('../game/food.js', () => ({
+vi.mock('../../game/food.js', () => ({
   default: vi.fn(), // Mock della funzione di default `newFood`
 }));
-vi.mock('../game/movements.js'); // Mock del modulo per gestire i movimenti
-vi.mock('../game/collisions.js'); // Mock del modulo per gestire le collisioni
-vi.mock('../helpers/startingPositions.js'); // Mock del modulo per ottenere le posizioni iniziali dei giocatori
+vi.mock('../../game/movements.js'); // Mock del modulo per gestire i movimenti
+vi.mock('../../game/collisions.js'); // Mock del modulo per gestire le collisioni
+vi.mock('../../helpers/startingPositions.js'); // Mock del modulo per ottenere le posizioni iniziali dei giocatori
 
 describe('gameInterface', () => {
   // Test per la funzione `initNewGame`
@@ -27,7 +27,7 @@ describe('gameInterface', () => {
       startingPositions.mockReturnValue(mockStartingPositions);
 
       // Mock della funzione `newFood` per evitare che venga eseguito il codice reale
-      foodModule.default.mockImplementation(() => {});
+      foodModule.default.mockImplementation(() => { });
 
       // Esegue la funzione da testare
       const newGameState = initNewGame();
@@ -79,7 +79,7 @@ describe('gameInterface', () => {
       };
 
       // Mock della funzione `moveBody` per evitare che venga eseguito il codice reale
-      movementsModule.moveBody.mockImplementation(() => {});
+      movementsModule.moveBody.mockImplementation(() => { });
 
       // Esegue la funzione da testare
       nextFrame(gameState);

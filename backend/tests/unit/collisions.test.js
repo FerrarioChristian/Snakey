@@ -1,13 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { checkCollision } from '../game/collisions';
-import newFood from '../game/food';
-import { borderCollision, equalPosition } from '../helpers/utilities';
+import { checkCollision } from '../../game/collisions';
+import { borderCollision, equalPosition } from '../../helpers/utilities';
 
 // Mock delle dipendenze
-vi.mock('../game/food', () => ({
+vi.mock('../../game/food', () => ({
   default: vi.fn(), // Mock della funzione newFood
 }));
-vi.mock('../helpers/utilities', () => ({
+vi.mock('../../helpers/utilities', () => ({
   borderCollision: vi.fn(), // Mock della funzione borderCollision
   equalPosition: vi.fn(),   // Mock della funzione equalPosition
 }));

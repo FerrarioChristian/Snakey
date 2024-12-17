@@ -11,19 +11,17 @@ function Canvas({ winner, setWinner }) {
   };
 
   return (
-    <CenteredDiv>
-      <div>
-        <CenteredDiv>
-          <WinnerTextDiv>
-            {winner}
-            {winner ? (
-              <StyledButton onClick={newGameOnClick}>Play Again</StyledButton>
-            ) : null}
-          </WinnerTextDiv>
-        </CenteredDiv>
+    <GameContainer>
+      <WinnerTextDiv>
+        {winner}
+        {winner ? (
+          <StyledButton onClick={newGameOnClick}>Play Again</StyledButton>
+        ) : null}
+      </WinnerTextDiv>
+      <CanvasContainer>
         <StyledCanvas id="canvas" />
-      </div>
-    </CenteredDiv>
+      </CanvasContainer>
+    </GameContainer>
   );
 }
 
@@ -32,14 +30,28 @@ Canvas.propTypes = {
   setWinner: PropTypes.func,
 };
 
-const CenteredDiv = styled.div`
-  width: 100%;
+
+const GameContainer = styled.div`
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 8px;
+  flex: 1;
+`;
+
+const CanvasContainer = styled.div`
   display: flex;
   justify-content: center;
-  align-items: center;
+  height: 100%;
+  width: 100%;
 `;
 
 const StyledCanvas = styled.canvas`
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  min-width: 0;
+  margin: 0 auto;
   border: 5px solid #ead2ac;
   z-index: 1;
 `;
@@ -50,12 +62,12 @@ const WinnerTextDiv = styled.div`
   justify-content: center;
   align-items: center;
   color: #ead2ac;
-  font-size: 5rem;
+  font-size: 4rem;
   text-align: center;
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -50%);
   z-index: 2;
   margin: 0;
   font-family: "Fredoka One", cursive;
@@ -67,7 +79,7 @@ const StyledButton = styled.button`
   font-size: 1.5rem;
   border: none;
   border-radius: 5px;
-  padding: 0.5rem 1rem;
+  padding: 1rem 2rem;
   margin: 0.5rem;
   cursor: pointer;
   &:hover {

@@ -7,7 +7,10 @@ RUN yarn install --frozen-lockfile --production
 COPY backend ./
 
 # Fase 2: Immagine finale con Nginx per il frontend e Node.js per il backend
-FROM nginx:alpine
+FROM node:22-alpine
+
+# Installa Nginx
+RUN apk add --no-cache nginx
 
 # Copia la cartella "dist" pre-costruita dalla pipeline
 COPY frontend/dist /usr/share/nginx/html

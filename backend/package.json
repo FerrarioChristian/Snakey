@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "docs": "jsdoc -c jsdoc.json",
-    "test": "vitest"
+    "test:unit": "vitest --config vitest.unit.config.js",
+    "test:integration": "vitest --config vitest.integration.config.js"
   },
   "type": "module",
   "dependencies": {

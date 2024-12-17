@@ -94,7 +94,7 @@ verify_dynamic:
   allow_failure: true
   cache:
     - key:
-      prefix: ""
+        prefix: ""
         files:
           - backend/yarn.lock
       paths:
@@ -102,7 +102,7 @@ verify_dynamic:
         - backend/node_modules/
       policy: pull # Usa la cache se presente, ma non la aggiorna
     - key:
-      prefix: ""
+        prefix: ""
         files:
           - frontend/yarn.lock
       paths:

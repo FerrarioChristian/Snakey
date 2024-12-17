@@ -18,6 +18,7 @@ install_backend:
   cache:
     # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
+      prefix: ""
       files:
         - backend/yarn.lock
     paths:
@@ -37,6 +38,7 @@ install_frontend:
   cache:
     # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
+      prefix: ""
       files:
         - frontend/yarn.lock
     paths:
@@ -54,6 +56,7 @@ verify_backend:
   stage: verify
   cache:
     key:
+      prefix: ""
       files:
         - backend/yarn.lock
     paths:
@@ -71,6 +74,7 @@ verify_frontend:
   stage: verify
   cache:
     key:
+      prefix: ""
       files:
         - frontend/yarn.lock
     paths:
@@ -88,6 +92,7 @@ verify_dynamic:
   allow_failure: true
   cache:
     - key:
+        prefix: ""
         files:
           - backend/yarn.lock
       paths:
@@ -95,6 +100,7 @@ verify_dynamic:
         - backend/node_modules/
       policy: pull                      # Usa la cache del backend, ma non la aggiorna
     - key:
+        prefix: ""
         files:
           - frontend/yarn.lock
       paths:
@@ -116,6 +122,7 @@ unit_tests:
   stage: unit_test
   cache:
     key:
+      prefix: ""
       files:
         - backend/yarn.lock
     paths:
@@ -130,6 +137,7 @@ integration_tests:
   stage: integration_test
   cache:
     key:
+      prefix: ""
       files:
         - backend/yarn.lock
     paths:
@@ -145,6 +153,7 @@ build_frontend:
   cache:
     # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
+      prefix: ""
       files:
         - frontend/yarn.lock
     paths:
@@ -171,6 +180,7 @@ docs_backend:
   stage: docs
   cache:
     key:
+      prefix: ""
       files:
         - backend/yarn.lock
     paths:

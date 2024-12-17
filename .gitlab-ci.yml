@@ -4,6 +4,7 @@ image: node:22-alpine
 
 stages:
   - build # install ha più senso
+  - verify_dynamic
   - verify
   - unit_test
   - integration_test
@@ -86,7 +87,7 @@ verify_frontend:
 
 verify_dynamic:
   image: cypress/browsers:latest
-  stage: verify
+  stage: verify_dynamic
   allow_failure: true
   cache:
     - key:

@@ -86,15 +86,18 @@ verify_dynamic:
   image: node:lts
   stage: verify
   cache:
-    key:
-      files:
-        - frontend/yarn.lock
-        - backend/yarn.lock
-    paths:
-      - frontend/.yarn-cache/
-      - frontend/node_modules/
-      - backend/.yarn-cache/
-      - backend/node_modules/
+    - key:
+        files:
+          - frontend/yarn.lock
+      paths:
+        - frontend/.yarn-cache/
+        - frontend/node_modules/
+    - key:
+        files:
+          - backend/yarn.lock
+      paths:
+        - backend/.yarn-cache/
+        - backend/node_modules/
   needs:
     - verify_frontend
     - verify_backend

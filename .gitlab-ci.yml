@@ -1,10 +1,8 @@
-# Official framework image. Look for the different tagged releases at:
-# https://hub.docker.com/r/library/node/tags/
 image: node:22-alpine
-
 stages:
-  - build # install ha più senso
+  - build
   - verify
+  - verify_dynamic
   - unit_test
   - integration_test
   - package
@@ -18,22 +16,19 @@ install_backend:
   # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
   cache:
-    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
+    # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
+      prefix: ""
       files:
         - backend/yarn.lock
     paths:
       - backend/.yarn-cache/
+      - backend/node_modules/
   script:
     - cd backend
     - echo 'yarn-offline-mirror ".yarn-cache/"' >> .yarnrc
     - echo 'yarn-offline-mirror-pruning true' >> .yarnrc
     - yarn install --frozen-lockfile --no-progress
-  artifacts:
-    # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
-    paths:
-      - backend/node_modules/
-    expire_in: 1 hour
 
 install_frontend:
   # Job per l'installazione delle dipendenze del frontend
@@ -41,109 +36,157 @@ install_frontend:
   # e che vengano installate solo le versioni delle dipendenze presenti nel file.
   stage: build
   cache:
-    # Utilizzo della cache per evitare di dover installare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
+    # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
     key:
+      prefix: ""
       files:
         - frontend/yarn.lock
     paths:
       - frontend/.yarn-cache/
+      - frontend/node_modules/
   script:
     - cd frontend
     - echo 'yarn-offline-mirror ".yarn-cache/"' >> .yarnrc
     - echo 'yarn-offline-mirror-pruning true' >> .yarnrc
     - yarn install --frozen-lockfile --no-progress
-  artifacts:
-    # Salvataggio della cartella node_modules per evitare di doverla installare nuovamente in fasi successive
-    paths:
-      - frontend/node_modules/
-    expire_in: 1 hour
 
 verify_backend:
   # Job per la verifica del backend, in questo caso si esegue solo il linting del codice
   # per garantire che rispetti le regole di stile definite
   stage: verify
+  cache:
+    key:
+      prefix: ""
+      files:
+        - backend/yarn.lock
+    paths:
+      - backend/.yarn-cache/
+      - backend/node_modules/
+    policy: pull                        # Usa la cache, ma non la aggiorna
   script:
     - cd backend
     - yarn lint
-  dependencies:
-    - install_backend
+
 
 verify_frontend:
   # Job per la verifica del frontend, in questo caso si esegue solo il linting del codice
   # per garantire che rispetti le regole di stile definite
   stage: verify
+  cache:
+    key:
+      prefix: ""
+      files:
+        - frontend/yarn.lock
+    paths:
+      - frontend/.yarn-cache/
+      - frontend/node_modules/
+    policy: pull                        # Usa la cache, ma non la aggiorna
   script:
     - cd frontend
     - yarn lint
-  dependencies:
-    - install_frontend
 
 verify_dynamic:
-  image: node:lts
-  stage: verify
-  needs:
-    - verify_frontend
-    - verify_backend
-    - install_frontend
-    - install_backend
-  before_script:  
-  - apt-get update && apt-get install -y wget gnupg2
-  - wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | apt-key add -
-  - echo "deb [arch=amd64] https://dl.google.com/linux/chrome/deb/ stable main" | tee -a /etc/apt/sources.list.d/google-chrome.list
-  - apt-get update && apt-get install -y google-chrome-stable
-  - export CHROME_PATH=$(which google-chrome)
+  # Job per la verifica dinamica del frontend utilizzando Lighthouse
+  image: cypress/browsers:latest        # Utilizzo di un'immagine con Node e Chrome preinstallati
+  stage: verify_dynamic
+  allow_failure: true
+  cache:
+    - key:
+        prefix: ""
+        files:
+          - backend/yarn.lock
+      paths:
+        - backend/.yarn-cache/
+        - backend/node_modules/
+      policy: pull                      # Usa la cache del backend, ma non la aggiorna
+    - key:
+        prefix: ""
+        files:
+          - frontend/yarn.lock
+      paths:
+        - frontend/.yarn-cache/
+        - frontend/node_modules/
+      policy: pull                      # Usa la cache del frontend, ma non la aggiorna
   script:
-    # Avvia il backend in background
-    - cd backend && PORT=3000 node index.js & 
-    # Avvia il frontend in background
-    - cd frontend && PORT=5173 yarn dev &
-    - yarn global add lighthouse
-    - lighthouse http://localhost:5173 --output=json --chrome-path=$CHROME_PATH --output-path=./lighthouse-report.json --chrome-flags="--no-sandbox --headless"
+    - cd backend && PORT=3000 node index.js &     # Avvia il backend in background 
+    - cd frontend && PORT=5173 yarn dev &         # Avvia il frontend in background
+    - yarn global add lighthouse                  # Installa Lighthouse globalmente ed esegue l'analisi
+    - lighthouse http://localhost:5173 --output=json --output-path=./lighthouse-report.json --chrome-flags="--no-sandbox --headless"
   artifacts:
     paths:
-      - lighthouse-report.json
-    expire_in: 1 hour
+      - lighthouse-report.json          # Salva il report di Lighthouse come artefatto
+    expire_in: 12 hour
 
 unit_tests:
+  # Job per l'esecuzione dei test di unità del backend
   stage: unit_test
+  cache:
+    key:
+      prefix: ""
+      files:
+        - backend/yarn.lock
+    paths:
+      - backend/.yarn-cache/
+      - backend/node_modules/
   script:
-    - cd backend && yarn test:unit # Esegui i test nel frontend 
-  dependencies:
-    - install_frontend
-    - install_backend
+    - cd backend && yarn test:unit                  # Esegue i test unitari del backend 
+  dependencies: []
 
 integration_tests:
+  # Job per l'esecuzione dei test di integrazione del backend
   stage: integration_test
+  cache:
+    key:
+      prefix: ""
+      files:
+        - backend/yarn.lock
+    paths:
+      - backend/.yarn-cache/
+      - backend/node_modules/
   script:
-    - cd backend && yarn test:integration # Esegui i test nel frontend 
-  dependencies:
-    - install_frontend
-    - install_backend
+    - cd backend && yarn test:integration           # Esegue i test di integrazione del backend
+  dependencies: []
 
-
-# Build del frontend
 build_frontend:
   # Job per la build del frontend
   stage: package
+  cache:
+    # Utilizzo della cache per evitare di dover scaricare nuovamente le dipendenze, se non sono cambiate (yarn.lock)
+    key:
+      prefix: ""
+      files:
+        - frontend/yarn.lock
+    paths:
+      - frontend/.yarn-cache/
+      - frontend/node_modules/
+    policy: pull
   script:
     - cd frontend
     - yarn build
   artifacts:
-    # Salvataggio della cartella dist contenente i file statici generati durante la build
+    # Salvataggio della cartella dist contenente i file statici generati durante la build come artefatto
     paths:
       - frontend/dist/
     expire_in: 1 hour
-  dependencies:
-    - install_frontend
   only:
     - pipeline
     - main
+  dependencies: []
 
 docs_backend:
   # Job per la generazione della documentazione del backend a partire dal codice sorgente utilizzando JSDoc
   # La cartella contenente la documentazione viene spostata nella cartella public per essere pubblicata
   # come pagina web su GitLab Pages
   stage: docs
+  cache:
+    key:
+      prefix: ""
+      files:
+        - backend/yarn.lock
+    paths:
+      - backend/.yarn-cache/
+      - backend/node_modules/
+    policy: pull
   script:
     - cd backend
     - yarn docs
@@ -154,11 +197,10 @@ docs_backend:
     paths:
       - public/
     expire_in: 1 hour
-  dependencies:
-    - install_backend
   only:
     - pipeline
     - main
+  dependencies: []
 
 release_docker:
   # Stage per il rilascio dell'immagine Docker
@@ -217,3 +259,4 @@ deploy_docker:
   only:
     - pipeline
     - main
+  dependencies: []

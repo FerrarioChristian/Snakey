@@ -10,7 +10,7 @@ Link alla repository: https://gitlab.com/chri.fer.emi/2024_assignment2_snakey
 - Lanza Andrea 887501
 - Bonfanti Davide 873293
 
-## Progetto di partenza: Snakey
+## App target: Snakey
 
 Il progetto di partenza è un gioco in stile Snake, ma in versione multiplayer online 1v1, in cui ogni giocatore controlla un serpente che deve mangiare il cibo per crescere. Il gioco termina quando un serpente collide con se stesso, con i bordi del campo di gioco, o con il serpente dell'altro giocatore.
 
@@ -55,9 +55,9 @@ yarn install
 yarn start
 ```
 
-## Struttura Pipeline
+## Struttura Pipeline (e spiegazione delle scelte)
 
-La pipeline è composta da 7 stage, il cui scopo è garantire la qualità del software per la produzione, attraverso una serie di controlli automatizzati che includono build, test statici, test dinamici (delle performance), test unitari (dell'applicazione), e distribuzione controllata.  
+La pipeline è composta da 7 stage, il cui scopo è garantire la qualità del software per la produzione, attraverso una serie di controlli automatizzati che includono build, test statici, test dinamici (delle performance), test unitari e test di integrazione (dell'applicazione), e distribuzione controllata.  
 Le fasi vengono dettagliate di seguito.
 
 ## Stage: Build
@@ -68,15 +68,16 @@ Il flag `--frozen-lockfile` garantisce che le dipendenze siano installate esatta
 
 ## Stage: Verify
 
-Lo stage verify è composto da due tipologie di test: test statici e test dinamici.
+Lo stage verify è composto da due tipologie di analisi: analisi statica e analisi dinamica.
 
-Per la parte di test statici è stato utilizzato [ESLint](https://eslint.org) per verificare la correttezza del codice sorgente, in particolare per garantire che il codice rispetti le regole di stile e per identificare eventuali errori di sintassi e logica.
+Per la parte di analisi statica è stato utilizzato [ESLint](https://eslint.org) per verificare la correttezza del codice sorgente, in particolare per garantire che il codice rispetti le regole di stile e per identificare eventuali errori di sintassi e logica.
 
-Per la parte di test dinamico è stato utilizzato [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview?hl=en) per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
+Per la parte di analisi dinamica è stato utilizzato [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview?hl=en) per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
+L'analisi dinamica (lighthouse) produce un artifact visualizzabile nel relativo tab, google offre una piattaforma per leggere il report direttamente dal browser (https://googlechrome.github.io/lighthouse/viewer/).
 
 ## Stage: Test
 
-La pipeline nello stage test esegue i test unitari utilizzando [Vitest](https://vitest.dev) per verificare il corretto funzionamento delle seguenti classi e relative funzioni: gameInterface (initNewGame, nextFrame), movements (moveBody, changeVelocity), food (newFood), e collisions (checkCollision).
+La pipeline nello stage test esegue i test unitari e di integrazione utilizzando [Vitest](https://vitest.dev) per verificare il corretto funzionamento delle seguenti classi e relative funzioni, e la loro integrazione: gameInterface (initNewGame, nextFrame), movements (moveBody, changeVelocity), food (newFood), e collisions (checkCollision).
 
 Ogni funzione è testata per coprire diversi scenari, come la corretta inizializzazione dello stato di gioco, l'aggiornamento delle posizioni e delle velocità dei giocatori, la generazione di cibo in posizioni valide e l'individuazione delle collisioni tra i giocatori, i bordi o altri oggetti nel gioco.
 

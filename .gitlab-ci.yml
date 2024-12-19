@@ -4,8 +4,7 @@ image: node:22-alpine
 
 stages:
   - build               # Effettua l'installazione delle dipendenze 
-  - verify              # Effettua il linting del codice e la rilevazione di problemi rilevabile staticamente
-  - verify_dynamic      # Effettua un analisi dinamica del frontend utilizzando Google Lighthouse
+  - verify              # Effettua il linting del codice, la rilevazione statica degli errori logici e l'analisi dinamica con Lighthouse
   - unit_test           # Esegue i test di unità sul backend
   - integration_test    # Esegue i test di integrazione sul backend
   - package             # Effettua la build del frontend
@@ -84,8 +83,9 @@ verify_frontend:
     - yarn lint
 
 verify_dynamic:
-  image: cypress/browsers:latest                  # Utilizzo di un'immagine con Node e Chrome preinstallati
-  stage: verify_dynamic
+  # Job per la verifica dinamica del frontend utilizzando Lighthouse
+  image: cypress/browsers:latest        # Utilizzo di un'immagine con Node e Chrome preinstallati
+  stage: verify
   cache:
     - key:
         prefix: ""

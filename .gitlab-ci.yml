@@ -2,7 +2,6 @@ image: node:22-alpine
 stages:
   - build
   - verify
-  - verify_dynamic
   - unit_test
   - integration_test
   - package

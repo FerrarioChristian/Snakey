@@ -88,7 +88,7 @@ verify_frontend:
 verify_dynamic:
   # Job per la verifica dinamica del frontend utilizzando Lighthouse
   image: cypress/browsers:latest        # Utilizzo di un'immagine con Node e Chrome preinstallati
-  stage: verify_dynamic
+  stage: verify
   allow_failure: true
   cache:
     - key:

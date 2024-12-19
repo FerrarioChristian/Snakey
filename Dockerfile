@@ -8,21 +8,15 @@ COPY backend ./
 
 # Fase 2: Immagine finale con Nginx per il frontend e Node.js per il backend
 FROM node:22-alpine
-
-# Installa Nginx
+# Installa Nginx per servire il frontend
 RUN apk add --no-cache nginx
-
 # Copia la cartella "dist" pre-costruita dalla pipeline
 COPY frontend/dist /usr/share/nginx/html
-
 # Copia il backend dalla fase precedente
 COPY --from=backend /backend /backend
-
 # Configurazione di Nginx
 COPY nginx.conf /etc/nginx/nginx.conf
-
 # Esponi le porte necessarie
 EXPOSE 80 3000
-
 # Avvia backend e Nginx simultaneamente
 CMD sh -c "node /backend/index.js & nginx -g 'daemon off;'"

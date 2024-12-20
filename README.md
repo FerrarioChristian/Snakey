@@ -1,4 +1,4 @@
-# Snakey
+# Secondo Assignment PSS
 
 Progetto di Processo e Svilluppo del Software per l'anno accademico 2024/2025.
 
@@ -41,7 +41,7 @@ cd backend
 # Installare le dipendenze
 yarn install
 # Avviare il server
-yarn start
+node index.js
 ```
 
 #### Client
@@ -66,14 +66,16 @@ In questo stage viene effettuata l'installazione delle dipendenze del progetto f
 
 Il flag `--frozen-lockfile` garantisce che le dipendenze siano installate esattamente come specificato nel file yarn.lock, evitando così che vengano installate versioni diverse delle dipendenze in base all'ambiente di esecuzione.
 
+Le dipendenze vengono cachate, per evitare di scaricarle ad ogni stage e ad ogni esecuzione della pipeline, viene utilizzato il file yarn.lock come chiave della cache, invalidando la cache solo in caso di modifiche alle dipendenze.
+
 ## Stage: Verify
 
 Lo stage verify è composto da due tipologie di analisi: analisi statica e analisi dinamica.
 
-Per la parte di analisi statica è stato utilizzato [ESLint](https://eslint.org) per verificare la correttezza del codice sorgente, in particolare per garantire che il codice rispetti le regole di stile e per identificare eventuali errori di sintassi e logica.
+Per la parte di analisi statica è stato utilizzato [ESLint](https://eslint.org) per verificare la correttezza del codice sorgente, in particolare per garantire che il codice rispetti le regole di stile e per identificare eventuali errori di sintassi e logica (es. cicli infiniti, variabili non utilizzate, ecc.).
 
 Per la parte di analisi dinamica è stato utilizzato [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview?hl=en) per analizzare le prestazioni dell'applicazione. Lighthouse esegue un'analisi automatizzata del front-end valutando aspetti come la velocità di caricamento delle pagine, l'interattività, la stabilità visiva, l'accessibilità e le migliori pratiche di sviluppo.
-L'analisi dinamica (lighthouse) produce un artifact visualizzabile nel relativo tab, google offre una piattaforma per leggere il report direttamente dal browser (https://googlechrome.github.io/lighthouse/viewer/).
+L'analisi dinamica (lighthouse) produce come *artifact* il file `lighthouse-report.json`. Per visualizzare il report in formato human readable é possibile utilizzare il tool fornito da Google al [seguente link](https://googlechrome.github.io/lighthouse/viewer/).
 
 ## Stage: Test
 
@@ -83,7 +85,7 @@ Ogni funzione è testata per coprire diversi scenari, come la corretta inizializ
 
 ## Stage: Package
 
-Nello stage package viene effettuata la build del progetto frontend, utilizzando yarn build, per generare i file statici da distribuire. Questo stage genera come artefatto la cartella dist contenente i file necessari per il deploy.
+Nello stage package viene effettuata la build del progetto frontend, utilizzando yarn build, per generare i file statici da distribuire. Questo stage genera come *artefatto* la cartella `dist/` contenente i file necessari per il deploy. Questi file vengono poi utilizzati nello stage successivo per creare l'immagine Docker.
 
 ## Stage: Docs
 
@@ -91,10 +93,10 @@ In questo stage viene generata la documentazione del backend a partire dal codic
 
 ## Stage: Release
 
-Nello stage release viene creata un immagine Docker contenente il server e il client, e viene pubblicata su GitLab Container Registry. Questo permette di distribuire il progetto in un ambiente isolato e portatile, garantendo che il software funzioni correttamente in qualsiasi ambiente Docker compatibile.
+Nello stage release viene creata un immagine Docker contenente il server Node e la cartella `/dist` generata in fase di build, che contiene i file statici HTML e JS serviti tramite NGINX, e viene pubblicata su GitLab Container Registry. Questo permette di distribuire il progetto in un ambiente isolato e portatile, garantendo che il software funzioni correttamente in qualsiasi ambiente Docker compatibile.
 
 ## Stage: Deploy
 
-Lo stage deploy effettua il deploy del progetto su un server locale, accedendo tramite SSH e facendo il pull dell'immagine Docker dal GitLab Container Registry. Il progetto è disponibile [a questo link.](http://locale.ferraa.it:5173)
+Lo stage deploy effettua il deploy del progetto su un server locale, accedendo tramite SSH e facendo il pull dell'immagine Docker dal GitLab Container Registry. Il progetto è disponibile [a questo link.](http://locale.ferraa.it)
 
-NB: Il progetto è stato deployato su un server locale, quindi potrebbe non essere sempre disponibile. Inoltre, è necessario aprire due finestre del browser in quanto il gioco richiede almeno due giocatori.
+NB: Il progetto è stato deployato su un server locale, quindi potrebbe non essere sempre disponibile. Inoltre, il gioco *non funziona correttamente utilizzando la rete dell'Università*, probabilmente a causa del firewall che blocca le connessioni WebSocket sulla porta 3000.

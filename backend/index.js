@@ -20,33 +20,58 @@ const LOOP_INTERVAL = 1000 / FPS;
  * Gestisce la connessione di un nuovo giocatore.
  * @param {Object} socket - Oggetto socket della connessione del giocatore.
  */
-
 const connected = (socket) => {
   if (playerNumber === 0) {
     gameState = initNewGame();
     gameState.player1["id"] = socket.id;
     playerNumber++;
     console.log("Player 1 connected: " + socket.id);
+    socket.emit("statusMessage", "In attesa del Giocatore 2... (apri un'altra finestra per giocare)");
+    socket.emit("stateUpdate", gameState);
   } else if (playerNumber === 1) {
     gameState.player2["id"] = socket.id;
     playerNumber++;
+    console.log("Player 2 connected: " + socket.id);
     if (interval !== null) {
       clearInterval(interval);
       interval = null;
     }
     interval = setInterval(loop, LOOP_INTERVAL);
-    console.log("Player 2 connected: " + socket.id);
+    io.emit("statusMessage", "Partita in corso! Usa le frecce della tastiera.");
+    io.emit("gameStart");
   } else {
+    socket.emit("statusMessage", "Partita già in corso tra 2 giocatori. Riprova tra poco!");
     socket.disconnect();
     console.log("Too many players, new connection refused");
+    return;
   }
 
   /**
    * Gestisce la disconnessione di un giocatore.
    */
   socket.on("disconnect", () => {
-    playerNumber--;
+    playerNumber = Math.max(0, playerNumber - 1);
     console.log("User " + socket.id + " disconnected, number of players: " + playerNumber);
+
+    if (interval !== null) {
+      clearInterval(interval);
+      interval = null;
+    }
+
+    if (playerNumber === 1) {
+      // Se era rimasto un giocatore, reimpostiamolo come Player 1 e aspettiamo un nuovo avversario
+      const remainingId = gameState?.player1?.id === socket.id ? gameState?.player2?.id : gameState?.player1?.id;
+      gameState = initNewGame();
+      if (remainingId) {
+        gameState.player1.id = remainingId;
+      }
+      readyPlayers = 0;
+      io.emit("statusMessage", "L'avversario si è disconnesso. In attesa di un nuovo giocatore...");
+      io.emit("stateUpdate", gameState);
+    } else if (playerNumber === 0) {
+      readyPlayers = 0;
+      gameState = null;
+    }
   });
 
   /**
@@ -54,7 +79,9 @@ const connected = (socket) => {
    * @param {Object} data - Dati relativi al movimento del giocatore.
    */
   socket.on("playerMoved", (data) => {
-    changeVelocity(gameState, socket.id, data);
+    if (gameState) {
+      changeVelocity(gameState, socket.id, data);
+    }
   });
 
   /**
@@ -72,6 +99,7 @@ const connected = (socket) => {
       console.log("\nNew game started");
       interval = setInterval(loop, LOOP_INTERVAL);
       io.emit("newGame");
+      io.emit("statusMessage", "Partita in corso! Usa le frecce della tastiera.");
     }
   });
 };
@@ -81,23 +109,29 @@ const connected = (socket) => {
  * Verifica le condizioni di vittoria e aggiorna lo stato del gioco.
  */
 const loop = () => {
-  if (playerNumber < 2) {
-    clearInterval(interval);
-    interval = null;
+  if (playerNumber < 2 || !gameState) {
+    if (interval !== null) {
+      clearInterval(interval);
+      interval = null;
+    }
     return;
   }
 
   const winner = nextFrame(gameState);
   if (winner) {
     clearInterval(interval);
+    interval = null;
     if (winner === 3) {
       io.emit("gameOver", "draw");
+      io.emit("statusMessage", "Pareggio!");
       console.log("Game over, draw");
     } else if (winner === 1) {
       io.emit("gameOver", gameState.player1.id);
+      io.emit("statusMessage", "Partita conclusa!");
       console.log("Player 1 wins - ", gameState.player1.id);
     } else {
       io.emit("gameOver", gameState.player2.id);
+      io.emit("statusMessage", "Partita conclusa!");
       console.log("Player 2 wins - ", gameState.player2.id);
     }
   } else {

@@ -33,7 +33,21 @@ git clone git@gitlab.com:chri.fer.emi/2024_assignment2_snakey.git
 npm install -g yarn
 ```
 
-#### Server
+#### Avvio con Docker (Soluzione consigliata per hosting e demo)
+
+Il progetto include un `Dockerfile` multi-stage autonomo e una configurazione `docker-compose.yml` pronta per il deploy:
+
+```bash
+# Avviare il container in background (esposto di default su porta 8080)
+docker compose up -d --build
+
+# Per fermare il container
+docker compose down
+```
+
+L'applicazione sarà accessibile all'indirizzo `http://localhost:8080` (o sull'IP/dominio del server).
+
+#### Avvio manuale in locale (Sviluppo)
 
 ```bash
 # Entrare nella cartella del backend

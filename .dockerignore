@@ -1,0 +1,11 @@
+.git
+.gitignore
+.gitlab-ci.yml
+.yarn-cache
+node_modules
+*/node_modules
+frontend/dist
+backend/docs
+public
+*.md
+.DS_Store

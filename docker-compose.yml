@@ -1,0 +1,12 @@
+services:
+  snakey:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: snakey:latest
+    container_name: snakey
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-5001}:80"
+    environment:
+      - NODE_ENV=production

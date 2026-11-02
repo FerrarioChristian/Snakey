@@ -1,23 +1,31 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
+import Header from "./components/Header";
+import HUD from "./components/HUD";
 import Canvas from "./components/Canvas";
+import Controls from "./components/Controls";
+import HowToPlayModal from "./components/HowToPlayModal";
 import { init, render, winnerToText } from "./gameEngine";
 import { socket } from "./socket";
-import Title from "./components/Title";
 
 function App() {
   const [winner, setWinner] = useState("");
-  const [status, setStatus] = useState("Connessione al server in corso...");
+  const [status, setStatus] = useState("Connessione al server...");
+  const [gameState, setGameState] = useState(null);
+  const [isReady, setIsReady] = useState(false);
+  const [showRules, setShowRules] = useState(false);
+  const [, setSocketConnected] = useState(socket.connected);
 
   useEffect(() => {
     init();
 
     socket.on("connect", () => {
-      console.log("Connected as player " + socket.id);
+      setSocketConnected(true);
       setStatus("Connesso. In attesa di un avversario...");
     });
 
     socket.on("disconnect", () => {
+      setSocketConnected(false);
       setStatus("Disconnesso dal server. Riconnessione in corso...");
     });
 
@@ -26,21 +34,26 @@ function App() {
     });
 
     socket.on("gameStart", () => {
-      setStatus("Partita in corso! Tu sei il serpente blu (usa le frecce della tastiera)");
+      setIsReady(false);
+      setWinner("");
+      setStatus("Partita in corso! Sterza con W A S D o i tasti freccia.");
     });
 
     socket.on("gameOver", (winnerId) => {
-      setWinner(winnerToText(winnerId));
-      setStatus("");
+      const outcome = winnerToText(winnerId);
+      setWinner(outcome);
+      setIsReady(false);
     });
 
-    socket.on("stateUpdate", (gameState) => {
-      render(gameState);
+    socket.on("stateUpdate", (incomingState) => {
+      setGameState(incomingState);
+      render(incomingState);
     });
 
     socket.on("newGame", () => {
       setWinner("");
-      setStatus("Partita in corso! Usa le frecce della tastiera.");
+      setIsReady(false);
+      setStatus("Nuova partita avviata!");
     });
 
     return () => {
@@ -54,34 +67,51 @@ function App() {
     };
   }, []);
 
+  const handlePlayAgain = () => {
+    socket.emit("newGame");
+    setIsReady(true);
+  };
+
+  const isPlayer1 = gameState?.player1?.id === socket.id;
+  const mySnake = isPlayer1 ? gameState?.player1 : gameState?.player2;
+  const oppSnake = isPlayer1 ? gameState?.player2 : gameState?.player1;
+  const myScore = Math.max(0, (mySnake?.body?.length || 3) - 3);
+  const oppScore = Math.max(0, (oppSnake?.body?.length || 3) - 3);
+  const isWaiting = !oppSnake?.id;
+
   return (
     <MainContainer id="gameScreen">
-      <Title />
-      {status && <StatusBar>{status}</StatusBar>}
-      <Canvas winner={winner} setWinner={setWinner} />
+      <Header onOpenRules={() => setShowRules(true)} />
+
+      <HUD
+        gameState={gameState}
+        socketId={socket.id}
+        statusMessage={status}
+        isWaiting={isWaiting}
+      />
+
+      <Canvas
+        winner={winner}
+        onPlayAgain={handlePlayAgain}
+        isReady={isReady}
+        myScore={myScore}
+        oppScore={oppScore}
+      />
+
+      <Controls />
+
+      {showRules && <HowToPlayModal onClose={() => setShowRules(false)} />}
     </MainContainer>
   );
 }
 
 const MainContainer = styled.div`
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-`;
-
-const StatusBar = styled.div`
-  font-family: "Fredoka One", cursive;
-  font-size: 1.15rem;
-  color: #2c1867;
-  background: rgba(255, 255, 255, 0.45);
-  border: 2px solid #2c1867;
-  border-radius: 8px;
-  padding: 0.4rem 1.2rem;
-  margin-bottom: 8px;
-  text-align: center;
-  max-width: 900px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  padding: 0 1rem;
+  box-sizing: border-box;
 `;
 
 export default App;

@@ -1,91 +1,71 @@
 import React from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
-import { socket } from "../socket";
+import GameOverModal from "./GameOverModal";
 
-function Canvas({ winner, setWinner }) {
-
-  const newGameOnClick = () => {
-    socket.emit("newGame");
-    setWinner("");
-  };
-
+function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore }) {
   return (
-    <GameContainer>
-      <WinnerTextDiv>
-        {winner}
-        {winner ? (
-          <StyledButton onClick={newGameOnClick}>Play Again</StyledButton>
-        ) : null}
-      </WinnerTextDiv>
-      <CanvasContainer>
+    <ArenaContainer>
+      <BezelFrame>
+        {winner && (
+          <GameOverModal
+            result={winner}
+            onPlayAgain={onPlayAgain}
+            isReady={isReady}
+            myScore={myScore}
+            oppScore={oppScore}
+          />
+        )}
         <StyledCanvas id="canvas" />
-      </CanvasContainer>
-    </GameContainer>
+      </BezelFrame>
+    </ArenaContainer>
   );
 }
 
 Canvas.propTypes = {
   winner: PropTypes.string,
-  setWinner: PropTypes.func,
+  onPlayAgain: PropTypes.func.isRequired,
+  isReady: PropTypes.bool,
+  myScore: PropTypes.number,
+  oppScore: PropTypes.number,
 };
 
-
-const GameContainer = styled.div`
-  display: flex;
-  overflow: hidden;
-  position: relative;
-  margin-bottom: 8px;
-  flex: 1;
-`;
-
-const CanvasContainer = styled.div`
+const ArenaContainer = styled.div`
   display: flex;
   justify-content: center;
-  height: 100%;
+  align-items: center;
+  position: relative;
   width: 100%;
+  max-width: 900px;
+  flex: 1;
+  min-height: 0;
+`;
+
+const BezelFrame = styled.div`
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 3px solid rgba(0, 242, 254, 0.3);
+  box-shadow: 0 0 35px rgba(0, 242, 254, 0.18), 0 10px 40px rgba(0, 0, 0, 0.6);
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #070a14;
+  height: 100%;
+  max-height: calc(100vh - 280px);
+  aspect-ratio: 1 / 1;
+
+  @media (max-width: 768px) {
+    max-height: calc(100vh - 340px);
+    border-radius: 10px;
+  }
 `;
 
 const StyledCanvas = styled.canvas`
+  width: 100%;
   height: 100%;
-  max-width: 100%;
-  min-height: 0;
-  min-width: 0;
-  margin: 0 auto;
-  border: 5px solid #ead2ac;
-  z-index: 1;
-`;
-
-const WinnerTextDiv = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  color: #ead2ac;
-  font-size: 4rem;
-  text-align: center;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  margin: 0;
-  font-family: "Fredoka One", cursive;
-`;
-
-const StyledButton = styled.button`
-  background-color: #ead2ac;
-  color: #333;
-  font-size: 1.5rem;
-  border: none;
-  border-radius: 5px;
-  padding: 1rem 2rem;
-  margin: 0.5rem;
-  cursor: pointer;
-  &:hover {
-    background-color: #333;
-    color: #ead2ac;
-  }
+  display: block;
+  object-fit: contain;
 `;
 
 export default Canvas;

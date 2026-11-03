@@ -109,5 +109,28 @@ describe('movements', () => {
       expect(gameState.player1.velocity).toEqual({ x: 0, y: 0 });
       expect(gameState.player2.velocity).toEqual({ x: 0, y: 0 });
     });
+
+    it('impedisce l\'inversione a 180 gradi quando il serpente ha un corpo (anti-suicidio)', () => {
+      // Serpente che si muove verso destra (testa a 5, collo a 4)
+      const gameState = {
+        player1: {
+          id: 'player1',
+          velocity: { x: 1, y: 0 },
+          body: [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }],
+        },
+      };
+
+      // Tentativo di girarsi a 180 gradi (verso sinistra): deve essere ignorato
+      changeVelocity(gameState, 'player1', 'ArrowLeft');
+      expect(gameState.player1.velocity).toEqual({ x: 1, y: 0 });
+
+      // Svolta a 90 gradi verso l'alto: consentita
+      changeVelocity(gameState, 'player1', 'ArrowUp');
+      expect(gameState.player1.velocity).toEqual({ x: 0, y: -1 });
+
+      // Subito dopo tentativo di invertire verso il basso: deve essere ignorato
+      changeVelocity(gameState, 'player1', 'ArrowDown');
+      expect(gameState.player1.velocity).toEqual({ x: 0, y: -1 });
+    });
   });
 });

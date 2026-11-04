@@ -3,7 +3,9 @@ import styled from "styled-components";
 import PropTypes from "prop-types";
 import GameOverModal from "./GameOverModal";
 
-function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore }) {
+function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore, countdown }) {
+  const showCountdown = countdown !== null && countdown !== undefined;
+
   return (
     <ArenaContainer>
       <BezelFrame>
@@ -16,6 +18,18 @@ function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore }) {
             oppScore={oppScore}
           />
         )}
+
+        {showCountdown && (
+          <CountdownOverlay>
+            <CountdownNumber $isGo={countdown === 0}>
+              {countdown === 0 ? "VIA!" : countdown}
+            </CountdownNumber>
+            <CountdownSubtitle>
+              {countdown === 0 ? "Partita avviata!" : "Preparati con le frecce o WASD"}
+            </CountdownSubtitle>
+          </CountdownOverlay>
+        )}
+
         <StyledCanvas id="canvas" />
       </BezelFrame>
     </ArenaContainer>
@@ -28,6 +42,7 @@ Canvas.propTypes = {
   isReady: PropTypes.bool,
   myScore: PropTypes.number,
   oppScore: PropTypes.number,
+  countdown: PropTypes.number,
 };
 
 const ArenaContainer = styled.div`
@@ -46,18 +61,17 @@ const BezelFrame = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 3px solid rgba(0, 242, 254, 0.3);
-  box-shadow: 0 0 35px rgba(0, 242, 254, 0.18), 0 10px 40px rgba(0, 0, 0, 0.6);
-  border-radius: 16px;
+  border: 2px solid #30363d;
+  border-radius: 8px;
   overflow: hidden;
-  background-color: #070a14;
+  background-color: #0d1117;
   height: 100%;
   max-height: calc(100vh - 280px);
   aspect-ratio: 1 / 1;
 
   @media (max-width: 768px) {
     max-height: calc(100vh - 340px);
-    border-radius: 10px;
+    border-radius: 6px;
   }
 `;
 
@@ -66,6 +80,35 @@ const StyledCanvas = styled.canvas`
   height: 100%;
   display: block;
   object-fit: contain;
+`;
+
+const CountdownOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(13, 17, 23, 0.65);
+  z-index: 5;
+  pointer-events: none;
+`;
+
+const CountdownNumber = styled.div`
+  font-family: "Fredoka", cursive;
+  font-size: 6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: ${(props) => (props.$isGo ? "#3fb950" : "#f0f6fc")};
+  letter-spacing: 2px;
+`;
+
+const CountdownSubtitle = styled.div`
+  font-family: "Outfit", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #8b949e;
+  margin-top: 0.5rem;
 `;
 
 export default Canvas;

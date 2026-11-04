@@ -13,8 +13,54 @@ let playerNumber = 0;
 let interval = null;
 let readyPlayers = 0;
 
+let countdownInterval = null;
+let isCountingDown = false;
+
 const FPS = 6;
 const LOOP_INTERVAL = 1000 / FPS;
+
+/**
+ * Avvia il countdown prima dell'inizio del round (3... 2... 1... VIA!).
+ */
+const startCountdownAndGame = () => {
+  if (interval !== null) {
+    clearInterval(interval);
+    interval = null;
+  }
+  if (countdownInterval !== null) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+
+  isCountingDown = true;
+  let currentCount = 3;
+
+  // Invia subito lo stato iniziale ai giocatori per mostrare l'arena pronta
+  io.emit("stateUpdate", gameState);
+  io.emit("countdown", currentCount);
+  io.emit("statusMessage", `Pronti... ${currentCount}`);
+
+  countdownInterval = setInterval(() => {
+    currentCount--;
+    if (currentCount > 0) {
+      io.emit("countdown", currentCount);
+      io.emit("statusMessage", `Pronti... ${currentCount}`);
+    } else if (currentCount === 0) {
+      // 0 segnala "VIA!" a schermo
+      io.emit("countdown", 0);
+      io.emit("statusMessage", "VIA!");
+    } else {
+      // Termina il countdown e avvia il loop di gioco
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      isCountingDown = false;
+      io.emit("countdown", null);
+      io.emit("gameStart");
+      io.emit("statusMessage", "Partita in corso! Usa i tasti freccia o WASD.");
+      interval = setInterval(loop, LOOP_INTERVAL);
+    }
+  }, 1000);
+};
 
 /**
  * Gestisce la connessione di un nuovo giocatore.
@@ -32,13 +78,7 @@ const connected = (socket) => {
     gameState.player2["id"] = socket.id;
     playerNumber++;
     console.log("Player 2 connected: " + socket.id);
-    if (interval !== null) {
-      clearInterval(interval);
-      interval = null;
-    }
-    interval = setInterval(loop, LOOP_INTERVAL);
-    io.emit("statusMessage", "Partita in corso! Usa le frecce della tastiera.");
-    io.emit("gameStart");
+    startCountdownAndGame();
   } else {
     socket.emit("statusMessage", "Partita già in corso tra 2 giocatori. Riprova tra poco!");
     socket.disconnect();
@@ -57,6 +97,12 @@ const connected = (socket) => {
       clearInterval(interval);
       interval = null;
     }
+    if (countdownInterval !== null) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+    isCountingDown = false;
+    io.emit("countdown", null);
 
     if (playerNumber === 1) {
       // Se era rimasto un giocatore, reimpostiamolo come Player 1 e aspettiamo un nuovo avversario
@@ -76,10 +122,11 @@ const connected = (socket) => {
 
   /**
    * Gestisce il movimento del giocatore.
+   * Viene ignorato se il countdown è ancora in corso o se la partita è ferma.
    * @param {Object} data - Dati relativi al movimento del giocatore.
    */
   socket.on("playerMoved", (data) => {
-    if (gameState) {
+    if (gameState && !isCountingDown && interval !== null) {
       changeVelocity(gameState, socket.id, data);
     }
   });
@@ -92,14 +139,10 @@ const connected = (socket) => {
     console.log(`Player ${socket.id} is ready. (${readyPlayers}/2)`);
     if (readyPlayers === 2) {
       readyPlayers = 0;
-      if (interval !== null) {
-        clearInterval(interval);
-      }
       gameState = initNewGame(gameState);
-      console.log("\nNew game started");
-      interval = setInterval(loop, LOOP_INTERVAL);
+      console.log("\nNew game started with countdown");
       io.emit("newGame");
-      io.emit("statusMessage", "Partita in corso! Usa le frecce della tastiera.");
+      startCountdownAndGame();
     }
   });
 };

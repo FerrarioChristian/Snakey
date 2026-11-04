@@ -13,6 +13,7 @@ function App() {
   const [status, setStatus] = useState("Connessione al server...");
   const [gameState, setGameState] = useState(null);
   const [isReady, setIsReady] = useState(false);
+  const [countdown, setCountdown] = useState(null);
   const [showRules, setShowRules] = useState(false);
   const [, setSocketConnected] = useState(socket.connected);
 
@@ -26,6 +27,7 @@ function App() {
 
     socket.on("disconnect", () => {
       setSocketConnected(false);
+      setCountdown(null);
       setStatus("Disconnesso dal server. Riconnessione in corso...");
     });
 
@@ -33,15 +35,25 @@ function App() {
       setStatus(msg);
     });
 
+    socket.on("countdown", (val) => {
+      setCountdown(val);
+      if (val !== null) {
+        setWinner("");
+        setIsReady(false);
+      }
+    });
+
     socket.on("gameStart", () => {
       setIsReady(false);
       setWinner("");
+      setCountdown(null);
       setStatus("Partita in corso! Sterza con W A S D o i tasti freccia.");
     });
 
     socket.on("gameOver", (winnerId) => {
       const outcome = winnerToText(winnerId);
       setWinner(outcome);
+      setCountdown(null);
       setIsReady(false);
     });
 
@@ -53,13 +65,13 @@ function App() {
     socket.on("newGame", () => {
       setWinner("");
       setIsReady(false);
-      setStatus("Nuova partita avviata!");
     });
 
     return () => {
       socket.off("connect");
       socket.off("disconnect");
       socket.off("statusMessage");
+      socket.off("countdown");
       socket.off("gameStart");
       socket.off("gameOver");
       socket.off("stateUpdate");
@@ -88,6 +100,7 @@ function App() {
         socketId={socket.id}
         statusMessage={status}
         isWaiting={isWaiting}
+        countdown={countdown}
       />
 
       <Canvas
@@ -96,6 +109,7 @@ function App() {
         isReady={isReady}
         myScore={myScore}
         oppScore={oppScore}
+        countdown={countdown}
       />
 
       <Controls />
@@ -112,6 +126,7 @@ const MainContainer = styled.div`
   align-items: center;
   padding: 0 1rem;
   box-sizing: border-box;
+  background-color: #0b0f17;
 `;
 
 export default App;

@@ -1,31 +1,31 @@
 import React from "react";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import PropTypes from "prop-types";
 
 function GameOverModal({ result, onPlayAgain, isReady, myScore, oppScore }) {
   const isWin = result === "win" || result === "You Win";
   const isDraw = result === "draw" || result === "Draw";
 
-  let title = "SCONFITTA!";
-  let subtitle = "Il tuo serpente è andato a sbattere!";
+  let title = "Sconfitta!";
+  let subtitle = "Hai colliso con un ostacolo o il serpente avversario.";
   let icon = "💀";
-  let themeColor = "#FF4757";
+  let themeColor = "#f85149";
 
   if (isWin) {
-    title = "VITTORIA!";
-    subtitle = "Grande mossa! Hai dominato l'arena!";
+    title = "Vittoria!";
+    subtitle = "Ottima giocata, hai vinto il round!";
     icon = "🏆";
-    themeColor = "#2ED573";
+    themeColor = "#3fb950";
   } else if (isDraw) {
-    title = "PAREGGIO!";
-    subtitle = "Entrambi i serpenti sono collisi insieme!";
+    title = "Pareggio!";
+    subtitle = "Entrambi i serpenti hanno colliso contemporaneamente.";
     icon = "🤝";
-    themeColor = "#FFA502";
+    themeColor = "#d29922";
   }
 
   return (
     <ModalBackdrop>
-      <ModalCard $themeColor={themeColor}>
+      <ModalCard>
         <ResultIcon>{icon}</ResultIcon>
         <ResultTitle $themeColor={themeColor}>{title}</ResultTitle>
         <ResultSubtitle>{subtitle}</ResultSubtitle>
@@ -33,21 +33,20 @@ function GameOverModal({ result, onPlayAgain, isReady, myScore, oppScore }) {
         <StatsContainer>
           <StatBox>
             <StatLabel>Le tue mele</StatLabel>
-            <StatValue $color="#00F2FE">{myScore}</StatValue>
+            <StatValue $color="#58a6ff">{myScore}</StatValue>
           </StatBox>
           <StatDivider>vs</StatDivider>
           <StatBox>
             <StatLabel>Avversario</StatLabel>
-            <StatValue $color="#FF4B2B">{oppScore}</StatValue>
+            <StatValue $color="#f85149">{oppScore}</StatValue>
           </StatBox>
         </StatsContainer>
 
         <PlayAgainButton
           onClick={onPlayAgain}
           disabled={isReady}
-          $themeColor={themeColor}
         >
-          {isReady ? "In attesa dell'avversario... (1/2)" : "Rivincita ⚡"}
+          {isReady ? "In attesa dell'avversario... (1/2)" : "Gioca Ancora"}
         </PlayAgainButton>
       </ModalCard>
     </ModalBackdrop>
@@ -62,60 +61,50 @@ GameOverModal.propTypes = {
   oppScore: PropTypes.number,
 };
 
-const popIn = keyframes`
-  0% { transform: scale(0.85); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-`;
-
 const ModalBackdrop = styled.div`
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(4, 7, 20, 0.82);
-  backdrop-filter: blur(8px);
+  background: rgba(13, 17, 23, 0.82);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 10;
-  border-radius: 12px;
 `;
 
 const ModalCard = styled.div`
-  background: linear-gradient(145deg, #12182e 0%, #0c1020 100%);
-  border: 2px solid ${(props) => props.$themeColor};
-  box-shadow: 0 0 30px ${(props) => `${props.$themeColor}40`};
-  border-radius: 20px;
-  padding: 2.2rem 2.8rem;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 2rem 2.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 420px;
+  max-width: 400px;
   width: 90%;
-  animation: ${popIn} 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 `;
 
 const ResultIcon = styled.div`
-  font-size: 3.8rem;
+  font-size: 3rem;
   margin-bottom: 0.5rem;
 `;
 
 const ResultTitle = styled.h2`
   font-family: "Fredoka", cursive;
-  font-size: 2.2rem;
+  font-size: 2rem;
   font-weight: 700;
   color: ${(props) => props.$themeColor};
   margin: 0;
-  letter-spacing: 1px;
-  text-shadow: 0 0 16px ${(props) => `${props.$themeColor}60`};
 `;
 
 const ResultSubtitle = styled.p`
-  font-size: 0.95rem;
-  color: #a4b0be;
-  margin: 0.5rem 0 1.4rem 0;
+  font-size: 0.9rem;
+  color: #8b949e;
+  margin: 0.4rem 0 1.25rem 0;
+  line-height: 1.4;
 `;
 
 const StatsContainer = styled.div`
@@ -123,67 +112,63 @@ const StatsContainer = styled.div`
   align-items: center;
   justify-content: space-around;
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 0.8rem 1rem;
-  margin-bottom: 1.6rem;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
 `;
 
 const StatBox = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 `;
 
 const StatLabel = styled.span`
   font-size: 0.75rem;
-  color: #747d8c;
+  color: #8b949e;
   text-transform: uppercase;
+  font-weight: 500;
 `;
 
 const StatValue = styled.span`
   font-family: "Fredoka", cursive;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: ${(props) => props.$color};
 `;
 
 const StatDivider = styled.span`
   font-family: "Fredoka", cursive;
-  font-size: 1rem;
-  color: #57606f;
+  font-size: 0.95rem;
+  color: #484f58;
 `;
 
 const PlayAgainButton = styled.button`
-  background: ${(props) => props.$themeColor};
+  background: #238636;
   color: #ffffff;
-  border: none;
-  font-family: "Fredoka", cursive;
-  font-size: 1.2rem;
+  border: 1px solid rgba(240, 246, 252, 0.1);
+  font-family: "Outfit", sans-serif;
+  font-size: 1rem;
   font-weight: 600;
-  padding: 0.85rem 2.2rem;
-  border-radius: 12px;
+  padding: 0.75rem 2rem;
+  border-radius: 6px;
   cursor: pointer;
-  letter-spacing: 0.5px;
-  box-shadow: 0 6px 20px ${(props) => `${props.$themeColor}50`};
-  transition: all 0.2s ease-in-out;
+  transition: all 0.15s ease-in-out;
 
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px ${(props) => `${props.$themeColor}70`};
-    filter: brightness(1.1);
+    background: #2ea043;
   }
 
   &:active:not(:disabled) {
-    transform: translateY(0);
+    background: #238636;
   }
 
   &:disabled {
-    opacity: 0.7;
+    opacity: 0.6;
     cursor: not-allowed;
-    background: #57606f;
-    box-shadow: none;
+    background: #30363d;
   }
 `;
 

@@ -4,7 +4,7 @@ let canvas;
 let context;
 let keyListenerAttached = false;
 
-// Mappa tasti WASD e frecce verso i valori attesi dal backend
+// Mappa tasti WASD e frecce verso i comandi inviati al server
 const KEY_MAP = {
   ArrowUp: "ArrowUp",
   KeyW: "ArrowUp",
@@ -40,7 +40,6 @@ export const sendMove = (direction) => {
 const handleKeyDown = (e) => {
   const mapped = KEY_MAP[e.key] || KEY_MAP[e.code];
   if (mapped) {
-    // Evita che i tasti freccia e spazio facciano scrollare la pagina
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
       e.preventDefault();
     }
@@ -70,18 +69,18 @@ export const init = () => {
 };
 
 /**
- * Disegna la griglia di sfondo dell'arena
+ * Disegna la griglia di sfondo dell'arena (stile minimal pulito)
  */
-const drawEmptyArena = () => {
+export const drawEmptyArena = () => {
   if (!context || !canvas) return;
 
-  // Sfondo scuro cyberpunk
-  context.fillStyle = "#090d1a";
+  // Sfondo scuro pulito e piatto
+  context.fillStyle = "#0d1117";
   context.fillRect(0, 0, canvas.width, canvas.height);
 
   // Griglia sottile (20x20 celle)
   const size = canvas.width / 20;
-  context.strokeStyle = "rgba(255, 255, 255, 0.04)";
+  context.strokeStyle = "rgba(255, 255, 255, 0.035)";
   context.lineWidth = 1;
 
   for (let i = 0; i <= 20; i++) {
@@ -98,7 +97,7 @@ const drawEmptyArena = () => {
 };
 
 /**
- * Disegna un rettangolo con angoli arrotondati (con fallback)
+ * Disegna un rettangolo con angoli arrotondati
  */
 function roundRect(ctx, x, y, width, height, radius) {
   if (ctx.roundRect) {
@@ -133,29 +132,28 @@ export const render = (gameState) => {
   // 1. Pulisci arena e ridisegna griglia
   drawEmptyArena();
 
-  // 2. Disegna Cibo (mela con bagliore e fogliolina verde)
+  // 2. Disegna la mela (grafica pulita e definita)
   if (gameState.food && typeof gameState.food.x === "number") {
     paintFood(gameState.food, size);
   }
 
-  // 3. Determina chi è il giocatore locale e l'avversario
+  // 3. Identifica giocatore locale e avversario
   const isPlayer1 = socket.id === gameState.player1?.id;
   const mySnake = isPlayer1 ? gameState.player1 : gameState.player2;
   const oppSnake = isPlayer1 ? gameState.player2 : gameState.player1;
 
-  // Palette colori: il giocatore locale è sempre Blue Cyan, l'avversario è Coral Red
+  // Palette pulita ad alto contrasto (blu per te, rosso per avversario)
   const myColors = {
-    head: "#00F2FE",
-    body: "#00C9FF",
-    glow: "rgba(0, 242, 254, 0.45)",
+    head: "#2563eb",
+    body: "#3b82f6",
+    stroke: "#1d4ed8",
   };
   const oppColors = {
-    head: "#FF6B6B",
-    body: "#FF4B2B",
-    glow: "rgba(255, 75, 43, 0.45)",
+    head: "#dc2626",
+    body: "#ef4444",
+    stroke: "#b91c1c",
   };
 
-  // Disegna l'avversario e poi il giocatore locale (così la testa locale è in primo piano)
   if (oppSnake && oppSnake.body && oppSnake.body.length > 0) {
     paintSnake(oppSnake, size, oppColors);
   }
@@ -165,7 +163,7 @@ export const render = (gameState) => {
 };
 
 /**
- * Disegna la mela luminosa
+ * Disegna la mela con stile grafico pulito senza sfocature
  */
 function paintFood(food, size) {
   const cx = (food.x + 0.5) * size;
@@ -174,34 +172,29 @@ function paintFood(food, size) {
 
   context.save();
 
-  // Bagliore neon
-  context.shadowColor = "#FF4757";
-  context.shadowBlur = 18;
-
-  // Corpo della mela con sfumatura radiale
-  const grad = context.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
-  grad.addColorStop(0, "#FF8E8E");
-  grad.addColorStop(0.65, "#FF3838");
-  grad.addColorStop(1, "#B31217");
-
-  context.fillStyle = grad;
+  // Corpo della mela
+  context.fillStyle = "#e11d48";
   context.beginPath();
   context.arc(cx, cy, r, 0, Math.PI * 2);
   context.fill();
 
-  context.shadowBlur = 0;
+  // Punto luce pulito e solido
+  context.fillStyle = "#fda4af";
+  context.beginPath();
+  context.arc(cx - r * 0.35, cy - r * 0.35, r * 0.22, 0, Math.PI * 2);
+  context.fill();
 
   // Picciolo marrone
-  context.strokeStyle = "#8D6E63";
+  context.strokeStyle = "#78350f";
   context.lineWidth = 2.5;
   context.lineCap = "round";
   context.beginPath();
-  context.moveTo(cx, cy - r * 0.85);
-  context.quadraticCurveTo(cx + 3, cy - r - 4, cx + 5, cy - r - 6);
+  context.moveTo(cx, cy - r * 0.8);
+  context.quadraticCurveTo(cx + 2, cy - r - 4, cx + 5, cy - r - 6);
   context.stroke();
 
   // Fogliolina verde
-  context.fillStyle = "#2ECC71";
+  context.fillStyle = "#22c55e";
   context.beginPath();
   context.ellipse(cx + 4, cy - r - 3, 4, 2, Math.PI / 4, 0, Math.PI * 2);
   context.fill();
@@ -210,7 +203,7 @@ function paintFood(food, size) {
 }
 
 /**
- * Disegna un serpente con segmenti arrotondati e occhi orientati
+ * Disegna il serpente con segmenti arrotondati e occhi espressivi
  */
 function paintSnake(playerState, size, palette) {
   const body = playerState.body;
@@ -230,22 +223,15 @@ function paintSnake(playerState, size, palette) {
 
     if (i === 0) {
       // Testa
-      context.shadowColor = palette.glow;
-      context.shadowBlur = 14;
       context.fillStyle = palette.head;
-      roundRect(context, x, y, w, h, 10);
-      context.shadowBlur = 0;
+      roundRect(context, x, y, w, h, 8);
 
-      // Occhi espressivi
+      // Occhi
       drawEyes(context, cell.x * size, cell.y * size, size, vel);
     } else {
-      // Corpo
-      const progress = i / body.length;
+      // Segmenti del corpo
       context.fillStyle = palette.body;
-      context.globalAlpha = Math.max(0.6, 1 - progress * 0.4);
-      const segRadius = Math.max(4, 8 - progress * 4);
-      roundRect(context, x, y, w, h, segRadius);
-      context.globalAlpha = 1.0;
+      roundRect(context, x, y, w, h, 5);
     }
   }
 
@@ -253,41 +239,41 @@ function paintSnake(playerState, size, palette) {
 }
 
 /**
- * Disegna gli occhi sulla testa del serpente orientati secondo la velocità
+ * Disegna gli occhi sulla testa del serpente orientati secondo la direzione di marcia
  */
 function drawEyes(ctx, cellX, cellY, size, vel) {
   let eye1 = { x: 0, y: 0 };
   let eye2 = { x: 0, y: 0 };
 
-  const eyeRadius = size * 0.14;
-  const pupilRadius = size * 0.07;
+  const eyeRadius = size * 0.13;
+  const pupilRadius = size * 0.065;
 
   if (vel.x === 1) {
-    // Rivolto a destra
+    // Destra
     const eyeOffsetX = size * 0.65;
-    eye1 = { x: cellX + eyeOffsetX, y: cellY + size * 0.3 };
-    eye2 = { x: cellX + eyeOffsetX, y: cellY + size * 0.7 };
+    eye1 = { x: cellX + eyeOffsetX, y: cellY + size * 0.32 };
+    eye2 = { x: cellX + eyeOffsetX, y: cellY + size * 0.68 };
   } else if (vel.x === -1) {
-    // Rivolto a sinistra
+    // Sinistra
     const eyeOffsetX = size * 0.35;
-    eye1 = { x: cellX + eyeOffsetX, y: cellY + size * 0.3 };
-    eye2 = { x: cellX + eyeOffsetX, y: cellY + size * 0.7 };
+    eye1 = { x: cellX + eyeOffsetX, y: cellY + size * 0.32 };
+    eye2 = { x: cellX + eyeOffsetX, y: cellY + size * 0.68 };
   } else if (vel.y === -1) {
-    // Rivolto in alto
+    // Alto
     const eyeOffsetY = size * 0.35;
-    eye1 = { x: cellX + size * 0.3, y: cellY + eyeOffsetY };
-    eye2 = { x: cellX + size * 0.7, y: cellY + eyeOffsetY };
+    eye1 = { x: cellX + size * 0.32, y: cellY + eyeOffsetY };
+    eye2 = { x: cellX + size * 0.68, y: cellY + eyeOffsetY };
   } else {
-    // Rivolto in basso (o default)
+    // Basso o default
     const eyeOffsetY = size * 0.65;
-    eye1 = { x: cellX + size * 0.3, y: cellY + eyeOffsetY };
-    eye2 = { x: cellX + size * 0.7, y: cellY + eyeOffsetY };
+    eye1 = { x: cellX + size * 0.32, y: cellY + eyeOffsetY };
+    eye2 = { x: cellX + size * 0.68, y: cellY + eyeOffsetY };
   }
 
-  const pupilShiftX = vel.x * pupilRadius * 0.7;
-  const pupilShiftY = vel.y * pupilRadius * 0.7;
+  const pupilShiftX = vel.x * pupilRadius * 0.6;
+  const pupilShiftY = vel.y * pupilRadius * 0.6;
 
-  // Bulbo oculare bianco
+  // Bulbo oculare bianco pulito
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(eye1.x, eye1.y, eyeRadius, 0, Math.PI * 2);
@@ -295,7 +281,7 @@ function drawEyes(ctx, cellX, cellY, size, vel) {
   ctx.fill();
 
   // Pupille nere
-  ctx.fillStyle = "#111111";
+  ctx.fillStyle = "#0f172a";
   ctx.beginPath();
   ctx.arc(eye1.x + pupilShiftX, eye1.y + pupilShiftY, pupilRadius, 0, Math.PI * 2);
   ctx.arc(eye2.x + pupilShiftX, eye2.y + pupilShiftY, pupilRadius, 0, Math.PI * 2);
@@ -303,7 +289,7 @@ function drawEyes(ctx, cellX, cellY, size, vel) {
 }
 
 /**
- * Converte il vincitore in testo o chiave identificativa
+ * Converte il vincitore in chiave leggibile
  */
 export const winnerToText = (winner) => {
   if (winner === "draw") {

@@ -49,13 +49,14 @@ const HeaderContainer = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 0.5rem;
-  margin-top: 0.25rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #21262d;
+  margin-bottom: 0.85rem;
 
   @media (max-width: 768px) {
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.5rem;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 `;
 
@@ -67,25 +68,22 @@ const LogoSection = styled.div`
 
 const TitleText = styled.h1`
   font-family: "Fredoka", cursive;
-  font-size: 2.2rem;
+  font-size: 2rem;
   font-weight: 700;
-  letter-spacing: 2px;
-  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: 1.5px;
+  color: #f0f6fc;
   margin: 0;
-  text-shadow: 0 0 25px rgba(0, 242, 254, 0.4);
 `;
 
 const Badge = styled.span`
-  background: rgba(255, 75, 43, 0.2);
-  border: 1px solid rgba(255, 75, 43, 0.6);
-  color: #ff6b6b;
+  background: #161b22;
+  border: 1px solid #30363d;
+  color: #58a6ff;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  letter-spacing: 1px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
 `;
 
 const ActionsSection = styled.div`
@@ -96,30 +94,28 @@ const ActionsSection = styled.div`
 `;
 
 const ActionButton = styled.button`
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #f1f2f6;
+  background: #161b22;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
   font-family: "Outfit", sans-serif;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 0.45rem 0.85rem;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  transition: all 0.15s ease-in-out;
   display: flex;
   align-items: center;
   gap: 0.35rem;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: #00f2fe;
+    background: #21262d;
+    border-color: #8b949e;
     color: #ffffff;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 242, 254, 0.2);
   }
 
   &:active {
-    transform: translateY(0);
+    background: #30363d;
   }
 `;
 

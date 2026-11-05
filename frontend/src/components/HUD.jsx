@@ -1,8 +1,8 @@
 import React from "react";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import PropTypes from "prop-types";
 
-function HUD({ gameState, socketId, statusMessage, isWaiting }) {
+function HUD({ gameState, socketId, statusMessage, isWaiting, countdown }) {
   const isPlayer1 = gameState?.player1?.id === socketId;
   const mySnake = isPlayer1 ? gameState?.player1 : gameState?.player2;
   const oppSnake = isPlayer1 ? gameState?.player2 : gameState?.player1;
@@ -14,26 +14,33 @@ function HUD({ gameState, socketId, statusMessage, isWaiting }) {
 
   const oppConnected = Boolean(oppSnake?.id);
 
+  let statusType = "active";
+  if (isWaiting) {
+    statusType = "waiting";
+  } else if (countdown !== null && countdown !== undefined) {
+    statusType = "countdown";
+  }
+
   return (
     <HUDWrapper>
       {/* Scheda Giocatore Locale */}
-      <PlayerCard $isLocal={true}>
+      <PlayerCard>
         <PlayerHeader>
-          <StatusDot $color="#00F2FE" $active={true} />
+          <StatusDot $color="#2563eb" $active={true} />
           <PlayerInfo>
             <PlayerName>TU</PlayerName>
-            <PlayerBadge $color="#00F2FE">Serpente Blu</PlayerBadge>
+            <PlayerBadge $color="#3b82f6">Serpente Blu</PlayerBadge>
           </PlayerInfo>
         </PlayerHeader>
         <ScoreRow>
           <ScoreItem>
             <ScoreLabel>Mele</ScoreLabel>
-            <ScoreValue $color="#00F2FE">{myScore}</ScoreValue>
+            <ScoreValue $color="#3b82f6">{myScore}</ScoreValue>
           </ScoreItem>
           <ScoreDivider />
           <ScoreItem>
             <ScoreLabel>Lunghezza</ScoreLabel>
-            <ScoreValue $color="#FFFFFF">{myLen}</ScoreValue>
+            <ScoreValue $color="#f0f6fc">{myLen}</ScoreValue>
           </ScoreItem>
         </ScoreRow>
       </PlayerCard>
@@ -41,32 +48,34 @@ function HUD({ gameState, socketId, statusMessage, isWaiting }) {
       {/* Sezione Centrale di Stato */}
       <CenterSection>
         <VSBadge>VS</VSBadge>
-        <StatusPill $isWaiting={isWaiting}>
-          <PulsingDot $isWaiting={isWaiting} />
-          <StatusText>{statusMessage || (isWaiting ? "In attesa del Giocatore 2..." : "Partita in corso")}</StatusText>
+        <StatusPill $type={statusType}>
+          <StatusDotSmall $type={statusType} />
+          <StatusText>
+            {statusMessage || (isWaiting ? "In attesa del Giocatore 2..." : "Partita in corso")}
+          </StatusText>
         </StatusPill>
       </CenterSection>
 
       {/* Scheda Avversario */}
-      <PlayerCard $isLocal={false}>
+      <PlayerCard>
         <PlayerHeader style={{ justifyContent: "flex-end" }}>
           <PlayerInfo style={{ textAlign: "right" }}>
             <PlayerName>AVVERSARIO</PlayerName>
-            <PlayerBadge $color="#FF4B2B">
+            <PlayerBadge $color="#ef4444">
               {oppConnected ? "Serpente Rosso" : "In attesa..."}
             </PlayerBadge>
           </PlayerInfo>
-          <StatusDot $color="#FF4B2B" $active={oppConnected} />
+          <StatusDot $color="#ef4444" $active={oppConnected} />
         </PlayerHeader>
         <ScoreRow style={{ justifyContent: "flex-end" }}>
           <ScoreItem>
             <ScoreLabel>Lunghezza</ScoreLabel>
-            <ScoreValue $color="#FFFFFF">{oppConnected ? oppLen : "-"}</ScoreValue>
+            <ScoreValue $color="#f0f6fc">{oppConnected ? oppLen : "-"}</ScoreValue>
           </ScoreItem>
           <ScoreDivider />
           <ScoreItem>
             <ScoreLabel>Mele</ScoreLabel>
-            <ScoreValue $color="#FF4B2B">{oppConnected ? oppScore : "-"}</ScoreValue>
+            <ScoreValue $color="#ef4444">{oppConnected ? oppScore : "-"}</ScoreValue>
           </ScoreItem>
         </ScoreRow>
       </PlayerCard>
@@ -79,13 +88,8 @@ HUD.propTypes = {
   socketId: PropTypes.string,
   statusMessage: PropTypes.string,
   isWaiting: PropTypes.bool,
+  countdown: PropTypes.number,
 };
-
-const pulse = keyframes`
-  0% { transform: scale(0.95); opacity: 0.7; }
-  50% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(0.95); opacity: 0.7; }
-`;
 
 const HUDWrapper = styled.div`
   width: 100%;
@@ -94,13 +98,11 @@ const HUDWrapper = styled.div`
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0.75rem;
-  background: rgba(14, 18, 36, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
   padding: 0.65rem 1rem;
-  margin-bottom: 0.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  margin-bottom: 0.65rem;
 
   @media (max-width: 650px) {
     grid-template-columns: 1fr;
@@ -125,9 +127,7 @@ const StatusDot = styled.div`
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: ${(props) => (props.$active ? props.$color : "#555")};
-  box-shadow: ${(props) =>
-    props.$active ? `0 0 10px ${props.$color}` : "none"};
+  background-color: ${(props) => (props.$active ? props.$color : "#484f58")};
   flex-shrink: 0;
 `;
 
@@ -140,15 +140,14 @@ const PlayerName = styled.span`
   font-family: "Fredoka", cursive;
   font-size: 1rem;
   font-weight: 600;
-  color: #f1f2f6;
+  color: #f0f6fc;
   letter-spacing: 0.5px;
 `;
 
 const PlayerBadge = styled.span`
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: ${(props) => props.$color};
-  opacity: 0.9;
 `;
 
 const ScoreRow = styled.div`
@@ -165,8 +164,9 @@ const ScoreItem = styled.div`
 
 const ScoreLabel = styled.span`
   font-size: 0.75rem;
-  color: #a4b0be;
+  color: #8b949e;
   text-transform: uppercase;
+  font-weight: 500;
 `;
 
 const ScoreValue = styled.span`
@@ -179,7 +179,7 @@ const ScoreValue = styled.span`
 const ScoreDivider = styled.span`
   width: 1px;
   height: 12px;
-  background: rgba(255, 255, 255, 0.15);
+  background: #30363d;
 `;
 
 const CenterSection = styled.div`
@@ -194,42 +194,44 @@ const VSBadge = styled.div`
   font-family: "Fredoka", cursive;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #ffd32a;
+  color: #8b949e;
   letter-spacing: 1px;
-  text-shadow: 0 0 12px rgba(255, 211, 42, 0.5);
 `;
 
 const StatusPill = styled.div`
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: ${(props) =>
-    props.$isWaiting
-      ? "rgba(255, 177, 66, 0.15)"
-      : "rgba(46, 213, 115, 0.15)"};
-  border: 1px solid
-    ${(props) =>
-      props.$isWaiting
-        ? "rgba(255, 177, 66, 0.4)"
-        : "rgba(46, 213, 115, 0.4)"};
+  background: ${(props) => {
+    if (props.$type === "waiting") return "#261c10";
+    if (props.$type === "countdown") return "#211c38";
+    return "#112217";
+  }};
+  border: 1px solid ${(props) => {
+    if (props.$type === "waiting") return "#5e3a0c";
+    if (props.$type === "countdown") return "#52378a";
+    return "#238636";
+  }};
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
   white-space: nowrap;
 `;
 
-const PulsingDot = styled.div`
+const StatusDotSmall = styled.div`
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: ${(props) => (props.$isWaiting ? "#ffb142" : "#2ed573")};
-  box-shadow: 0 0 8px ${(props) => (props.$isWaiting ? "#ffb142" : "#2ed573")};
-  animation: ${pulse} 1.5s infinite ease-in-out;
+  background-color: ${(props) => {
+    if (props.$type === "waiting") return "#d29922";
+    if (props.$type === "countdown") return "#bc8cff";
+    return "#3fb950";
+  }};
 `;
 
 const StatusText = styled.span`
   font-size: 0.75rem;
-  font-weight: 600;
-  color: #f1f2f6;
+  font-weight: 500;
+  color: #e6edf3;
 `;
 
 export default HUD;

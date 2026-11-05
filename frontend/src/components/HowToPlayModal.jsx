@@ -15,21 +15,28 @@ function HowToPlayModal({ onClose }) {
           <RuleItem>
             <RuleIcon>🔵</RuleIcon>
             <RuleText>
-              <strong>Tu controlli il Serpente Blu:</strong> usa i tasti freccia o i tasti <code>W A S D</code> per sterzare in tempo reale.
+              <strong>Tu controlli il Serpente Blu:</strong> usa i tasti freccia o i tasti <code>W A S D</code> per sterzare.
             </RuleText>
           </RuleItem>
 
           <RuleItem>
             <RuleIcon>🍎</RuleIcon>
             <RuleText>
-              <strong>Mangia le mele:</strong> ogni mela mangiata fa crescere il serpente e aumenta il tuo punteggio.
+              <strong>Mangia le mele:</strong> ogni mela mangiata allunga il tuo serpente e incrementa il punteggio.
+            </RuleText>
+          </RuleItem>
+
+          <RuleItem>
+            <RuleIcon>🛡️</RuleIcon>
+            <RuleText>
+              <strong>Anti-suicidio 180°:</strong> il gioco impedisce automaticamente di sterzare verso il tuo stesso collo per evitare collisioni accidentali.
             </RuleText>
           </RuleItem>
 
           <RuleItem>
             <RuleIcon>⚡</RuleIcon>
             <RuleText>
-              <strong>Evita le collisioni:</strong> se tocchi i bordi dell&apos;arena, la tua coda o il corpo dell&apos;avversario, perdi il round!
+              <strong>Evita le collisioni:</strong> se tocchi i bordi dell&apos;arena o il corpo dell&apos;avversario, perdi il round!
             </RuleText>
           </RuleItem>
 
@@ -42,7 +49,7 @@ function HowToPlayModal({ onClose }) {
         </ModalBody>
 
         <ModalFooter>
-          <GotItButton onClick={onClose}>Ho capito, giochiamo!</GotItButton>
+          <GotItButton onClick={onClose}>Chiudi</GotItButton>
         </ModalFooter>
       </ModalBox>
     </Backdrop>
@@ -56,8 +63,7 @@ HowToPlayModal.propTypes = {
 const Backdrop = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 20, 0.78);
-  backdrop-filter: blur(8px);
+  background: rgba(13, 17, 23, 0.82);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -66,74 +72,74 @@ const Backdrop = styled.div`
 `;
 
 const ModalBox = styled.div`
-  background: linear-gradient(145deg, #161c36 0%, #0d1226 100%);
-  border: 1px solid rgba(0, 242, 254, 0.4);
-  box-shadow: 0 10px 35px rgba(0, 242, 254, 0.2);
-  border-radius: 18px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
   width: 100%;
   max-width: 480px;
-  padding: 1.8rem;
+  padding: 1.75rem;
 `;
 
 const ModalHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.25rem;
 `;
 
 const ModalTitle = styled.h3`
   font-family: "Fredoka", cursive;
-  font-size: 1.5rem;
-  color: #00f2fe;
+  font-size: 1.4rem;
+  color: #f0f6fc;
   margin: 0;
 `;
 
 const CloseButton = styled.button`
   background: transparent;
   border: none;
-  color: #a4b0be;
-  font-size: 1.3rem;
+  color: #8b949e;
+  font-size: 1.2rem;
   cursor: pointer;
   padding: 0.2rem 0.5rem;
-  border-radius: 6px;
+  border-radius: 4px;
 
   &:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.1);
+    color: #f0f6fc;
+    background: #21262d;
   }
 `;
 
 const ModalBody = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
   margin-bottom: 1.5rem;
 `;
 
 const RuleItem = styled.div`
   display: flex;
   align-items: flex-start;
-  gap: 0.8rem;
+  gap: 0.75rem;
 `;
 
 const RuleIcon = styled.span`
-  font-size: 1.4rem;
-  line-height: 1.2;
+  font-size: 1.25rem;
+  line-height: 1.3;
 `;
 
 const RuleText = styled.p`
   margin: 0;
-  font-size: 0.95rem;
-  color: #dcdde1;
+  font-size: 0.9rem;
+  color: #c9d1d9;
   line-height: 1.45;
 
   code {
-    background: rgba(255, 255, 255, 0.12);
-    padding: 0.15rem 0.4rem;
+    background: #21262d;
+    border: 1px solid #30363d;
+    padding: 0.15rem 0.35rem;
     border-radius: 4px;
     font-family: monospace;
-    color: #ffd32a;
+    color: #f0f6fc;
   }
 `;
 
@@ -143,21 +149,20 @@ const ModalFooter = styled.div`
 `;
 
 const GotItButton = styled.button`
-  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-  color: #070d1f;
-  border: none;
-  font-family: "Fredoka", cursive;
-  font-size: 1.05rem;
-  font-weight: 600;
-  padding: 0.65rem 1.6rem;
-  border-radius: 10px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #f0f6fc;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.5rem 1.4rem;
+  border-radius: 6px;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 
   &:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
+    background: #30363d;
+    color: #ffffff;
   }
 `;
 

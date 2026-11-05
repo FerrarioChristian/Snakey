@@ -13,11 +13,11 @@ function Controls() {
           <KeyBadge>A</KeyBadge>
           <KeyBadge>S</KeyBadge>
           <KeyBadge>D</KeyBadge>
-          <HintLabel>oppure Frecce Direzionali per muoverti</HintLabel>
+          <HintLabel>o Frecce Direzionali per sterzare</HintLabel>
         </HintGroup>
 
         <ToggleDpadButton onClick={() => setShowDpad(!showDpad)}>
-          {showDpad ? "✕ Nascondi D-Pad" : "🎮 Mostra D-Pad Touch"}
+          {showDpad ? "Nascondi D-Pad" : "Mostra D-Pad Touch"}
         </ToggleDpadButton>
       </DesktopHints>
 
@@ -55,7 +55,7 @@ const ControlsWrapper = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 0.5rem;
+  margin-top: 0.65rem;
   margin-bottom: 1rem;
 `;
 
@@ -64,7 +64,7 @@ const DesktopHints = styled.div`
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0 0.5rem;
+  padding: 0 0.25rem;
   flex-wrap: wrap;
   gap: 0.5rem;
 
@@ -80,21 +80,20 @@ const HintGroup = styled.div`
 `;
 
 const KeyBadge = styled.kbd`
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.4);
-  color: #f1f2f6;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-bottom: 2px solid #484f58;
+  color: #f0f6fc;
   font-family: monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 600;
   padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
 `;
 
 const HintLabel = styled.span`
   font-size: 0.8rem;
-  color: #a4b0be;
+  color: #8b949e;
   margin-left: 0.4rem;
 
   @media (max-width: 500px) {
@@ -103,20 +102,20 @@ const HintLabel = styled.span`
 `;
 
 const ToggleDpadButton = styled.button`
-  background: transparent;
-  border: 1px dashed rgba(255, 255, 255, 0.3);
-  color: #70a1ff;
+  background: #161b22;
+  border: 1px solid #30363d;
+  color: #58a6ff;
   font-family: "Outfit", sans-serif;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 0.35rem 0.75rem;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 
   &:hover {
-    background: rgba(112, 161, 255, 0.15);
-    border-color: #70a1ff;
+    background: #21262d;
+    border-color: #8b949e;
   }
 `;
 
@@ -126,10 +125,9 @@ const DpadContainer = styled.div`
   align-items: center;
   gap: 0.35rem;
   padding: 0.75rem;
-  background: rgba(18, 22, 44, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
 `;
 
 const DpadRow = styled.div`
@@ -139,41 +137,42 @@ const DpadRow = styled.div`
 `;
 
 const DpadBtn = styled.button`
-  width: 54px;
-  height: 54px;
-  background: linear-gradient(145deg, #1f274a, #131934);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  color: #00f2fe;
-  font-size: 1.3rem;
+  width: 50px;
+  height: 50px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: #58a6ff;
+  font-size: 1.15rem;
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   transition: all 0.1s ease;
 
+  &:hover {
+    background: #30363d;
+  }
+
   &:active {
-    transform: scale(0.93);
-    background: #00f2fe;
-    color: #0a0e1a;
-    box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+    background: #1f6feb;
+    color: #ffffff;
   }
 `;
 
 const DpadCenterDot = styled.div`
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   display: flex;
   justify-content: center;
   align-items: center;
 
   &::after {
     content: "";
-    width: 12px;
-    height: 12px;
-    background: rgba(255, 255, 255, 0.15);
+    width: 8px;
+    height: 8px;
+    background: #30363d;
     border-radius: 50%;
   }
 `;

@@ -5,7 +5,8 @@ import HUD from "./components/HUD";
 import Canvas from "./components/Canvas";
 import Controls from "./components/Controls";
 import HowToPlayModal from "./components/HowToPlayModal";
-import { init, render, winnerToText } from "./gameEngine";
+import RoomModal from "./components/RoomModal";
+import { init, render, winnerToText, setSpectatorMode } from "./gameEngine";
 import { socket } from "./socket";
 
 function App() {
@@ -15,20 +16,58 @@ function App() {
   const [isReady, setIsReady] = useState(false);
   const [countdown, setCountdown] = useState(null);
   const [showRules, setShowRules] = useState(false);
+  const [showRooms, setShowRooms] = useState(false);
   const [, setSocketConnected] = useState(socket.connected);
+
+  // Informazioni sulla stanza corrente
+  const [currentRoom, setCurrentRoom] = useState({
+    roomId: null,
+    role: "player1",
+    isSpectator: false,
+  });
+
+  const [roomDetails, setRoomDetails] = useState({
+    spectatorsCount: 0,
+    isPrivate: false,
+    status: "waiting",
+  });
 
   useEffect(() => {
     init();
 
-    socket.on("connect", () => {
+    const joinInitialRoom = () => {
       setSocketConnected(true);
-      setStatus("Connesso. In attesa di un avversario...");
-    });
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomParam = urlParams.get("room");
+      socket.emit("joinRoom", { roomId: roomParam || undefined });
+    };
+
+    if (socket.connected) {
+      joinInitialRoom();
+    }
+
+    socket.on("connect", joinInitialRoom);
 
     socket.on("disconnect", () => {
       setSocketConnected(false);
       setCountdown(null);
       setStatus("Disconnesso dal server. Riconnessione in corso...");
+    });
+
+    socket.on("roomJoined", (roomInfo) => {
+      setCurrentRoom(roomInfo);
+      setSpectatorMode(roomInfo.isSpectator);
+
+      // Aggiorna la barra degli indirizzi senza ricaricare la pagina
+      if (roomInfo.roomId) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", roomInfo.roomId);
+        window.history.replaceState(null, "", url.toString());
+      }
+    });
+
+    socket.on("roomState", (details) => {
+      setRoomDetails(details);
     });
 
     socket.on("statusMessage", (msg) => {
@@ -51,8 +90,11 @@ function App() {
     });
 
     socket.on("gameOver", (winnerId) => {
-      const outcome = winnerToText(winnerId);
-      setWinner(outcome);
+      setGameState((currentState) => {
+        const outcome = winnerToText(winnerId, socket.id, currentState);
+        setWinner(outcome);
+        return currentState;
+      });
       setCountdown(null);
       setIsReady(false);
     });
@@ -70,6 +112,8 @@ function App() {
     return () => {
       socket.off("connect");
       socket.off("disconnect");
+      socket.off("roomJoined");
+      socket.off("roomState");
       socket.off("statusMessage");
       socket.off("countdown");
       socket.off("gameStart");
@@ -84,16 +128,31 @@ function App() {
     setIsReady(true);
   };
 
+  const handleSelectRoom = ({ roomId, isPrivate }) => {
+    setWinner("");
+    setCountdown(null);
+    setIsReady(false);
+    socket.emit("joinRoom", { roomId, isPrivate });
+  };
+
+  const isSpectator = Boolean(currentRoom.isSpectator);
   const isPlayer1 = gameState?.player1?.id === socket.id;
-  const mySnake = isPlayer1 ? gameState?.player1 : gameState?.player2;
-  const oppSnake = isPlayer1 ? gameState?.player2 : gameState?.player1;
+  const mySnake = isSpectator ? gameState?.player1 : (isPlayer1 ? gameState?.player1 : gameState?.player2);
+  const oppSnake = isSpectator ? gameState?.player2 : (isPlayer1 ? gameState?.player2 : gameState?.player1);
+
   const myScore = Math.max(0, (mySnake?.body?.length || 3) - 3);
   const oppScore = Math.max(0, (oppSnake?.body?.length || 3) - 3);
   const isWaiting = !oppSnake?.id;
 
   return (
     <MainContainer id="gameScreen">
-      <Header onOpenRules={() => setShowRules(true)} />
+      <Header
+        currentRoomId={currentRoom.roomId}
+        isPrivate={roomDetails.isPrivate}
+        isSpectator={isSpectator}
+        onOpenRules={() => setShowRules(true)}
+        onOpenRooms={() => setShowRooms(true)}
+      />
 
       <HUD
         gameState={gameState}
@@ -101,20 +160,32 @@ function App() {
         statusMessage={status}
         isWaiting={isWaiting}
         countdown={countdown}
+        isSpectator={isSpectator}
+        spectatorsCount={roomDetails.spectatorsCount}
       />
 
       <Canvas
         winner={winner}
         onPlayAgain={handlePlayAgain}
+        onOpenRooms={() => setShowRooms(true)}
         isReady={isReady}
         myScore={myScore}
         oppScore={oppScore}
         countdown={countdown}
+        isSpectator={isSpectator}
       />
 
-      <Controls />
+      <Controls isSpectator={isSpectator} />
 
       {showRules && <HowToPlayModal onClose={() => setShowRules(false)} />}
+
+      {showRooms && (
+        <RoomModal
+          currentRoomId={currentRoom.roomId}
+          onClose={() => setShowRooms(false)}
+          onSelectRoom={handleSelectRoom}
+        />
+      )}
     </MainContainer>
   );
 }

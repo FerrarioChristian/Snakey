@@ -2,16 +2,42 @@ import React from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
 
-function GameOverModal({ result, onPlayAgain, isReady, myScore, oppScore }) {
-  const isWin = result === "win" || result === "You Win";
-  const isDraw = result === "draw" || result === "Draw";
+function GameOverModal({
+  result,
+  onPlayAgain,
+  onOpenRooms,
+  isReady,
+  myScore,
+  oppScore,
+  isSpectator,
+}) {
+  const isWin = result === "win";
+  const isDraw = result === "draw";
+  const isPlayer1Win = result === "player1_win";
 
   let title = "Sconfitta!";
   let subtitle = "Hai colliso con un ostacolo o il serpente avversario.";
   let icon = "💀";
   let themeColor = "#f85149";
 
-  if (isWin) {
+  if (isSpectator) {
+    if (isDraw) {
+      title = "Pareggio!";
+      subtitle = "Entrambi i serpenti hanno colliso contemporaneamente.";
+      icon = "🤝";
+      themeColor = "#d29922";
+    } else if (isPlayer1Win) {
+      title = "Giocatore 1 Vince!";
+      subtitle = "Il serpente blu ha conquistato la vittoria.";
+      icon = "🏆";
+      themeColor = "#58a6ff";
+    } else {
+      title = "Giocatore 2 Vince!";
+      subtitle = "Il serpente rosso ha conquistato la vittoria.";
+      icon = "🏆";
+      themeColor = "#f85149";
+    }
+  } else if (isWin) {
     title = "Vittoria!";
     subtitle = "Ottima giocata, hai vinto il round!";
     icon = "🏆";
@@ -32,22 +58,30 @@ function GameOverModal({ result, onPlayAgain, isReady, myScore, oppScore }) {
 
         <StatsContainer>
           <StatBox>
-            <StatLabel>Le tue mele</StatLabel>
+            <StatLabel>{isSpectator ? "Giocatore 1" : "Le tue mele"}</StatLabel>
             <StatValue $color="#58a6ff">{myScore}</StatValue>
           </StatBox>
           <StatDivider>vs</StatDivider>
           <StatBox>
-            <StatLabel>Avversario</StatLabel>
+            <StatLabel>{isSpectator ? "Giocatore 2" : "Avversario"}</StatLabel>
             <StatValue $color="#f85149">{oppScore}</StatValue>
           </StatBox>
         </StatsContainer>
 
-        <PlayAgainButton
-          onClick={onPlayAgain}
-          disabled={isReady}
-        >
-          {isReady ? "In attesa dell'avversario... (1/2)" : "Gioca Ancora"}
-        </PlayAgainButton>
+        {isSpectator ? (
+          <SpectatorActions>
+            <PlayAgainButton onClick={onOpenRooms}>
+              🚪 Cambia Stanza
+            </PlayAgainButton>
+          </SpectatorActions>
+        ) : (
+          <PlayAgainButton
+            onClick={onPlayAgain}
+            disabled={isReady}
+          >
+            {isReady ? "In attesa dell'avversario... (1/2)" : "Gioca Ancora"}
+          </PlayAgainButton>
+        )}
       </ModalCard>
     </ModalBackdrop>
   );
@@ -56,9 +90,11 @@ function GameOverModal({ result, onPlayAgain, isReady, myScore, oppScore }) {
 GameOverModal.propTypes = {
   result: PropTypes.string.isRequired,
   onPlayAgain: PropTypes.func.isRequired,
+  onOpenRooms: PropTypes.func,
   isReady: PropTypes.bool,
   myScore: PropTypes.number,
   oppScore: PropTypes.number,
+  isSpectator: PropTypes.bool,
 };
 
 const ModalBackdrop = styled.div`
@@ -143,6 +179,11 @@ const StatDivider = styled.span`
   font-family: "Fredoka", cursive;
   font-size: 0.95rem;
   color: #484f58;
+`;
+
+const SpectatorActions = styled.div`
+  display: flex;
+  gap: 0.75rem;
 `;
 
 const PlayAgainButton = styled.button`

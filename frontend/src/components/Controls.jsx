@@ -1,9 +1,20 @@
 import React, { useState } from "react";
 import styled from "styled-components";
+import PropTypes from "prop-types";
 import { sendMove } from "../gameEngine";
 
-function Controls() {
+function Controls({ isSpectator }) {
   const [showDpad, setShowDpad] = useState(false);
+
+  if (isSpectator) {
+    return (
+      <ControlsWrapper>
+        <SpectatorBanner>
+          👁️ Sei in <strong>Modalità Spettatore</strong>. Goditi la sfida in tempo reale!
+        </SpectatorBanner>
+      </ControlsWrapper>
+    );
+  }
 
   return (
     <ControlsWrapper>
@@ -48,6 +59,10 @@ function Controls() {
   );
 }
 
+Controls.propTypes = {
+  isSpectator: PropTypes.bool,
+};
+
 const ControlsWrapper = styled.div`
   width: 100%;
   max-width: 900px;
@@ -57,6 +72,20 @@ const ControlsWrapper = styled.div`
   gap: 0.6rem;
   margin-top: 0.65rem;
   margin-bottom: 1rem;
+`;
+
+const SpectatorBanner = styled.div`
+  background: #161b22;
+  border: 1px solid #30363d;
+  color: #8b949e;
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+
+  strong {
+    color: #bc8cff;
+  }
 `;
 
 const DesktopHints = styled.div`

@@ -3,6 +3,7 @@ import { socket } from "./socket.js";
 let canvas;
 let context;
 let keyListenerAttached = false;
+let isSpectator = false;
 
 // Mappa tasti WASD e frecce verso i comandi inviati al server
 const KEY_MAP = {
@@ -28,10 +29,19 @@ const KEY_MAP = {
 };
 
 /**
+ * Imposta lo stato di spettatore per disabilitare l'invio dei comandi da tastiera.
+ * @param {boolean} val - True se l'utente è uno spettatore.
+ */
+export const setSpectatorMode = (val) => {
+  isSpectator = Boolean(val);
+};
+
+/**
  * Invia la direzione di movimento al backend
  * @param {string} direction - "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight"
  */
 export const sendMove = (direction) => {
+  if (isSpectator) return;
   if (direction) {
     socket.emit("playerMoved", direction);
   }
@@ -137,28 +147,39 @@ export const render = (gameState) => {
     paintFood(gameState.food, size);
   }
 
-  // 3. Identifica giocatore locale e avversario
+  // Palette colori
+  const blueSnakeColors = {
+    head: "#2563eb",
+    body: "#3b82f6",
+  };
+  const redSnakeColors = {
+    head: "#dc2626",
+    body: "#ef4444",
+  };
+
   const isPlayer1 = socket.id === gameState.player1?.id;
+  const isPlayer2 = socket.id === gameState.player2?.id;
+
+  if (!isPlayer1 && !isPlayer2) {
+    // Modalità spettatore: Player 1 è sempre blu, Player 2 è sempre rosso
+    if (gameState.player2?.body?.length > 0) {
+      paintSnake(gameState.player2, size, redSnakeColors);
+    }
+    if (gameState.player1?.body?.length > 0) {
+      paintSnake(gameState.player1, size, blueSnakeColors);
+    }
+    return;
+  }
+
+  // Per i giocatori: il proprio serpente è sempre blu, l'avversario è rosso
   const mySnake = isPlayer1 ? gameState.player1 : gameState.player2;
   const oppSnake = isPlayer1 ? gameState.player2 : gameState.player1;
 
-  // Palette pulita ad alto contrasto (blu per te, rosso per avversario)
-  const myColors = {
-    head: "#2563eb",
-    body: "#3b82f6",
-    stroke: "#1d4ed8",
-  };
-  const oppColors = {
-    head: "#dc2626",
-    body: "#ef4444",
-    stroke: "#b91c1c",
-  };
-
   if (oppSnake && oppSnake.body && oppSnake.body.length > 0) {
-    paintSnake(oppSnake, size, oppColors);
+    paintSnake(oppSnake, size, redSnakeColors);
   }
   if (mySnake && mySnake.body && mySnake.body.length > 0) {
-    paintSnake(mySnake, size, myColors);
+    paintSnake(mySnake, size, blueSnakeColors);
   }
 };
 
@@ -291,12 +312,18 @@ function drawEyes(ctx, cellX, cellY, size, vel) {
 /**
  * Converte il vincitore in chiave leggibile
  */
-export const winnerToText = (winner) => {
+export const winnerToText = (winner, socketId, gameState) => {
   if (winner === "draw") {
     return "draw";
-  } else if (winner === socket.id) {
-    return "win";
-  } else {
-    return "lose";
   }
+
+  const isPlayer1 = socketId === gameState?.player1?.id;
+  const isPlayer2 = socketId === gameState?.player2?.id;
+
+  if (!isPlayer1 && !isPlayer2) {
+    // Spettatore
+    return winner === gameState?.player1?.id ? "player1_win" : "player2_win";
+  }
+
+  return winner === socketId ? "win" : "lose";
 };

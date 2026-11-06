@@ -2,17 +2,29 @@ import React from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
 
-function HUD({ gameState, socketId, statusMessage, isWaiting, countdown }) {
+function HUD({
+  gameState,
+  socketId,
+  statusMessage,
+  isWaiting,
+  countdown,
+  isSpectator,
+  spectatorsCount,
+}) {
   const isPlayer1 = gameState?.player1?.id === socketId;
   const mySnake = isPlayer1 ? gameState?.player1 : gameState?.player2;
   const oppSnake = isPlayer1 ? gameState?.player2 : gameState?.player1;
 
-  const myLen = mySnake?.body?.length || 3;
-  const oppLen = oppSnake?.body?.length || 3;
-  const myScore = Math.max(0, myLen - 3);
-  const oppScore = Math.max(0, oppLen - 3);
+  // In modalità spettatore, mostriamo sempre Player 1 a sinistra e Player 2 a destra
+  const leftSnake = isSpectator ? gameState?.player1 : mySnake;
+  const rightSnake = isSpectator ? gameState?.player2 : oppSnake;
 
-  const oppConnected = Boolean(oppSnake?.id);
+  const leftLen = leftSnake?.body?.length || 3;
+  const rightLen = rightSnake?.body?.length || 3;
+  const leftScore = Math.max(0, leftLen - 3);
+  const rightScore = Math.max(0, rightLen - 3);
+
+  const rightConnected = Boolean(rightSnake?.id);
 
   let statusType = "active";
   if (isWaiting) {
@@ -23,31 +35,39 @@ function HUD({ gameState, socketId, statusMessage, isWaiting, countdown }) {
 
   return (
     <HUDWrapper>
-      {/* Scheda Giocatore Locale */}
+      {/* Scheda Sinistra (TU o PLAYER 1 per spettatori) */}
       <PlayerCard>
         <PlayerHeader>
           <StatusDot $color="#2563eb" $active={true} />
           <PlayerInfo>
-            <PlayerName>TU</PlayerName>
+            <PlayerName>{isSpectator ? "GIOCATORE 1" : "TU"}</PlayerName>
             <PlayerBadge $color="#3b82f6">Serpente Blu</PlayerBadge>
           </PlayerInfo>
         </PlayerHeader>
         <ScoreRow>
           <ScoreItem>
             <ScoreLabel>Mele</ScoreLabel>
-            <ScoreValue $color="#3b82f6">{myScore}</ScoreValue>
+            <ScoreValue $color="#3b82f6">{leftScore}</ScoreValue>
           </ScoreItem>
           <ScoreDivider />
           <ScoreItem>
             <ScoreLabel>Lunghezza</ScoreLabel>
-            <ScoreValue $color="#f0f6fc">{myLen}</ScoreValue>
+            <ScoreValue $color="#f0f6fc">{leftLen}</ScoreValue>
           </ScoreItem>
         </ScoreRow>
       </PlayerCard>
 
       {/* Sezione Centrale di Stato */}
       <CenterSection>
-        <VSBadge>VS</VSBadge>
+        <CenterHeaderRow>
+          <VSBadge>VS</VSBadge>
+          {isSpectator && <SpectatorPill>Spettatore</SpectatorPill>}
+          {spectatorsCount > 0 && !isSpectator && (
+            <SpectatorPill title="Utenti che stanno guardando questa partita">
+              👁️ {spectatorsCount}
+            </SpectatorPill>
+          )}
+        </CenterHeaderRow>
         <StatusPill $type={statusType}>
           <StatusDotSmall $type={statusType} />
           <StatusText>
@@ -56,26 +76,26 @@ function HUD({ gameState, socketId, statusMessage, isWaiting, countdown }) {
         </StatusPill>
       </CenterSection>
 
-      {/* Scheda Avversario */}
+      {/* Scheda Destra (AVVERSARIO o PLAYER 2 per spettatori) */}
       <PlayerCard>
         <PlayerHeader style={{ justifyContent: "flex-end" }}>
           <PlayerInfo style={{ textAlign: "right" }}>
-            <PlayerName>AVVERSARIO</PlayerName>
+            <PlayerName>{isSpectator ? "GIOCATORE 2" : "AVVERSARIO"}</PlayerName>
             <PlayerBadge $color="#ef4444">
-              {oppConnected ? "Serpente Rosso" : "In attesa..."}
+              {rightConnected ? "Serpente Rosso" : "In attesa..."}
             </PlayerBadge>
           </PlayerInfo>
-          <StatusDot $color="#ef4444" $active={oppConnected} />
+          <StatusDot $color="#ef4444" $active={rightConnected} />
         </PlayerHeader>
         <ScoreRow style={{ justifyContent: "flex-end" }}>
           <ScoreItem>
             <ScoreLabel>Lunghezza</ScoreLabel>
-            <ScoreValue $color="#f0f6fc">{oppConnected ? oppLen : "-"}</ScoreValue>
+            <ScoreValue $color="#f0f6fc">{rightConnected ? rightLen : "-"}</ScoreValue>
           </ScoreItem>
           <ScoreDivider />
           <ScoreItem>
             <ScoreLabel>Mele</ScoreLabel>
-            <ScoreValue $color="#ef4444">{oppConnected ? oppScore : "-"}</ScoreValue>
+            <ScoreValue $color="#ef4444">{rightConnected ? rightScore : "-"}</ScoreValue>
           </ScoreItem>
         </ScoreRow>
       </PlayerCard>
@@ -89,6 +109,8 @@ HUD.propTypes = {
   statusMessage: PropTypes.string,
   isWaiting: PropTypes.bool,
   countdown: PropTypes.number,
+  isSpectator: PropTypes.bool,
+  spectatorsCount: PropTypes.number,
 };
 
 const HUDWrapper = styled.div`
@@ -190,12 +212,28 @@ const CenterSection = styled.div`
   padding: 0 0.5rem;
 `;
 
+const CenterHeaderRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
 const VSBadge = styled.div`
   font-family: "Fredoka", cursive;
   font-size: 1.1rem;
   font-weight: 700;
   color: #8b949e;
   letter-spacing: 1px;
+`;
+
+const SpectatorPill = styled.span`
+  background: #211c38;
+  border: 1px solid #52378a;
+  color: #bc8cff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
 `;
 
 const StatusPill = styled.div`

@@ -3,7 +3,16 @@ import styled from "styled-components";
 import PropTypes from "prop-types";
 import GameOverModal from "./GameOverModal";
 
-function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore, countdown }) {
+function Canvas({
+  winner,
+  onPlayAgain,
+  onOpenRooms,
+  isReady,
+  myScore,
+  oppScore,
+  countdown,
+  isSpectator,
+}) {
   const showCountdown = countdown !== null && countdown !== undefined;
 
   return (
@@ -13,9 +22,11 @@ function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore, countdown }) 
           <GameOverModal
             result={winner}
             onPlayAgain={onPlayAgain}
+            onOpenRooms={onOpenRooms}
             isReady={isReady}
             myScore={myScore}
             oppScore={oppScore}
+            isSpectator={isSpectator}
           />
         )}
 
@@ -39,10 +50,12 @@ function Canvas({ winner, onPlayAgain, isReady, myScore, oppScore, countdown }) 
 Canvas.propTypes = {
   winner: PropTypes.string,
   onPlayAgain: PropTypes.func.isRequired,
+  onOpenRooms: PropTypes.func,
   isReady: PropTypes.bool,
   myScore: PropTypes.number,
   oppScore: PropTypes.number,
   countdown: PropTypes.number,
+  isSpectator: PropTypes.bool,
 };
 
 const ArenaContainer = styled.div`

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
 import { sendMove } from "../gameEngine";
+import { GamepadIcon } from "./Icons";
 
 function Controls({ isSpectator }) {
   const [showDpad, setShowDpad] = useState(false);
@@ -24,11 +25,16 @@ function Controls({ isSpectator }) {
           <KeyBadge>A</KeyBadge>
           <KeyBadge>S</KeyBadge>
           <KeyBadge>D</KeyBadge>
-          <HintLabel>o Frecce Direzionali per sterzare</HintLabel>
+          <HintLabel>o Frecce Direzionali</HintLabel>
         </HintGroup>
 
-        <ToggleDpadButton onClick={() => setShowDpad(!showDpad)}>
-          {showDpad ? "Nascondi D-Pad" : "Mostra D-Pad Touch"}
+        <ToggleDpadButton
+          onClick={() => setShowDpad(!showDpad)}
+          $active={showDpad}
+          title="Attiva i controlli virtuali per touch o mouse"
+        >
+          <GamepadIcon size={14} />
+          {showDpad ? "Nascondi D-Pad" : "D-Pad Virtuale"}
         </ToggleDpadButton>
       </DesktopHints>
 
@@ -131,13 +137,17 @@ const HintLabel = styled.span`
 `;
 
 const ToggleDpadButton = styled.button`
-  background: #161b22;
-  border: 1px solid #30363d;
-  color: #58a6ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 28px;
+  background: ${(props) => (props.$active ? "#21262d" : "#161b22")};
+  border: 1px solid ${(props) => (props.$active ? "#58a6ff" : "#30363d")};
+  color: ${(props) => (props.$active ? "#58a6ff" : "#8b949e")};
   font-family: "Outfit", sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.775rem;
   font-weight: 500;
-  padding: 0.35rem 0.75rem;
+  padding: 0 0.65rem;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -145,6 +155,7 @@ const ToggleDpadButton = styled.button`
   &:hover {
     background: #21262d;
     border-color: #8b949e;
+    color: #f0f6fc;
   }
 `;
 
@@ -166,13 +177,13 @@ const DpadRow = styled.div`
 `;
 
 const DpadBtn = styled.button`
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   background: #21262d;
   border: 1px solid #30363d;
   border-radius: 6px;
   color: #58a6ff;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -191,16 +202,16 @@ const DpadBtn = styled.button`
 `;
 
 const DpadCenterDot = styled.div`
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   display: flex;
   justify-content: center;
   align-items: center;
 
   &::after {
     content: "";
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     background: #30363d;
     border-radius: 50%;
   }

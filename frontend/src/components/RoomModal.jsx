@@ -2,6 +2,14 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
 import { socket } from "../socket";
+import {
+  ZapIcon,
+  LockIcon,
+  EyeIcon,
+  SwordsIcon,
+  RefreshCwIcon,
+  XIcon,
+} from "./Icons";
 
 function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
   const [codeInput, setCodeInput] = useState("");
@@ -57,12 +65,16 @@ function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
       <ModalBox onClick={(e) => e.stopPropagation()}>
         <ModalHeader>
           <ModalTitle>Lobby & Stanze Multiplayer</ModalTitle>
-          <CloseButton onClick={onClose}>✕</CloseButton>
+          <CloseButton onClick={onClose} aria-label="Chiudi">
+            <XIcon size={16} />
+          </CloseButton>
         </ModalHeader>
 
         <QuickActionsGrid>
           <ActionButton onClick={handleQuickMatch}>
-            <ActionIcon>⚡</ActionIcon>
+            <ActionIconWrapper $color="#58a6ff">
+              <ZapIcon size={18} color="#58a6ff" />
+            </ActionIconWrapper>
             <ActionInfo>
               <ActionName>Partita Rapida</ActionName>
               <ActionDesc>Trova una stanza aperta o creane una pubblica</ActionDesc>
@@ -70,7 +82,9 @@ function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
           </ActionButton>
 
           <ActionButton onClick={handleCreatePrivate}>
-            <ActionIcon>🔒</ActionIcon>
+            <ActionIconWrapper $color="#d29922">
+              <LockIcon size={18} color="#d29922" />
+            </ActionIconWrapper>
             <ActionInfo>
               <ActionName>Crea Stanza Privata</ActionName>
               <ActionDesc>Accessibile solo tramite link o codice d&apos;invito</ActionDesc>
@@ -81,7 +95,7 @@ function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
         <CodeForm onSubmit={handleJoinByCode}>
           <CodeInput
             type="text"
-            placeholder="INSERISCI CODICE STANZA (es. AB12CD)"
+            placeholder="INSERISCI CODICE (es. AB12CD)"
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
             maxLength={16}
@@ -94,7 +108,8 @@ function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
         <SectionDivider>
           <SectionTitle>Stanze Pubbliche Attive ({publicRooms.length})</SectionTitle>
           <RefreshButton onClick={fetchRooms} disabled={loadingRooms}>
-            {loadingRooms ? "Aggiornamento..." : "↻ Aggiorna"}
+            <RefreshCwIcon size={12} />
+            <span>{loadingRooms ? "Aggiornamento..." : "Aggiorna"}</span>
           </RefreshButton>
         </SectionDivider>
 
@@ -117,7 +132,10 @@ function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
                     <RoomDetails>
                       <RoomStatus $isFull={isFull}>{statusLabel}</RoomStatus>
                       {room.spectatorsCount > 0 && (
-                        <SpectatorTag>👁️ {room.spectatorsCount} spettatori</SpectatorTag>
+                        <SpectatorTag>
+                          <EyeIcon size={12} color="#d29922" />
+                          <span>{room.spectatorsCount} spettatori</span>
+                        </SpectatorTag>
                       )}
                     </RoomDetails>
                   </RoomCardLeft>
@@ -126,7 +144,17 @@ function RoomModal({ currentRoomId, onClose, onSelectRoom }) {
                     <CurrentBadge>Stanza Attuale</CurrentBadge>
                   ) : (
                     <JoinRoomButton onClick={() => handleSelectRoomItem(room.id)}>
-                      {isFull ? "Guarda 👁️" : "Entra ⚔️"}
+                      {isFull ? (
+                        <>
+                          <EyeIcon size={13} />
+                          <span>Guarda</span>
+                        </>
+                      ) : (
+                        <>
+                          <SwordsIcon size={13} />
+                          <span>Entra</span>
+                        </>
+                      )}
                     </JoinRoomButton>
                   )}
                 </RoomCard>
@@ -175,8 +203,9 @@ const ModalHeader = styled.div`
 `;
 
 const ModalTitle = styled.h3`
-  font-family: "Fredoka", cursive;
-  font-size: 1.4rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
   color: #f0f6fc;
   margin: 0;
 `;
@@ -185,10 +214,13 @@ const CloseButton = styled.button`
   background: transparent;
   border: none;
   color: #8b949e;
-  font-size: 1.25rem;
   cursor: pointer;
-  padding: 0.2rem 0.5rem;
+  padding: 0.35rem;
   border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
 
   &:hover {
     color: #f0f6fc;
@@ -213,19 +245,27 @@ const ActionButton = styled.button`
   padding: 0.85rem;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
 
   &:hover {
     background: #30363d;
-    border-color: #58a6ff;
+    border-color: #8b949e;
   }
 `;
 
-const ActionIcon = styled.span`
-  font-size: 1.4rem;
+const ActionIconWrapper = styled.div`
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #0d1117;
+  border: 1px solid ${(props) => `${props.$color}30`};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 `;
 
 const ActionInfo = styled.div`
@@ -243,7 +283,7 @@ const ActionName = styled.span`
 const ActionDesc = styled.span`
   font-size: 0.7rem;
   color: #8b949e;
-  line-height: 1.2;
+  line-height: 1.25;
 `;
 
 const CodeForm = styled.form`
@@ -308,11 +348,12 @@ const SectionDivider = styled.div`
 `;
 
 const SectionTitle = styled.h4`
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #8b949e;
   text-transform: uppercase;
   font-weight: 600;
   margin: 0;
+  letter-spacing: 0.5px;
 `;
 
 const RefreshButton = styled.button`
@@ -322,9 +363,17 @@ const RefreshButton = styled.button`
   font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 
   &:hover:not(:disabled) {
-    text-decoration: underline;
+    color: #79c0ff;
+  }
+
+  &:disabled {
+    color: #484f58;
+    cursor: not-allowed;
   }
 `;
 
@@ -374,6 +423,9 @@ const RoomStatus = styled.span`
 const SpectatorTag = styled.span`
   font-size: 0.7rem;
   color: #d29922;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 `;
 
 const CurrentBadge = styled.span`
@@ -387,15 +439,18 @@ const JoinRoomButton = styled.button`
   border: 1px solid #30363d;
   color: #f0f6fc;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 0.35rem 0.75rem;
   border-radius: 4px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   transition: all 0.15s ease;
 
   &:hover {
     background: #30363d;
-    border-color: #58a6ff;
+    border-color: #8b949e;
   }
 `;
 

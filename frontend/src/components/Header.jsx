@@ -1,6 +1,13 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
+import {
+  CopyIcon,
+  CheckIcon,
+  ExternalLinkIcon,
+  HelpCircleIcon,
+  DoorIcon,
+} from "./Icons";
 
 function Header({ currentRoomId, isPrivate, isSpectator, onOpenRules, onOpenRooms }) {
   const [copied, setCopied] = useState(false);
@@ -22,37 +29,66 @@ function Header({ currentRoomId, isPrivate, isSpectator, onOpenRules, onOpenRoom
   };
 
   return (
-    <HeaderContainer>
-      <LogoSection>
-        <TitleText>SNAKEY</TitleText>
-        <Badge>1v1 ARENA</Badge>
-        {currentRoomId && (
-          <RoomBadge title="Codice della stanza corrente">
-            Stanza: <strong>{currentRoomId}</strong>
-            {isPrivate && <PrivateTag>Privata</PrivateTag>}
-            {isSpectator && <SpectatorTag>Spettatore</SpectatorTag>}
-          </RoomBadge>
-        )}
-      </LogoSection>
+    <NavWrapper>
+      <NavContainer>
+        <BrandGroup>
+          <BrandTitle>Snakey</BrandTitle>
+          <VersionBadge>1v1</VersionBadge>
 
-      <ActionsSection>
-        <ActionButton onClick={onOpenRooms} title="Visualizza lobby e altre stanze">
-          🚪 Stanze
-        </ActionButton>
+          {currentRoomId && (
+            <RoomBadge title="Codice stanza attivo">
+              <span>Stanza:</span>
+              <strong>{currentRoomId}</strong>
+              {isPrivate && <PrivateTag>Privata</PrivateTag>}
+              {isSpectator && <SpectatorTag>Spettatore</SpectatorTag>}
+            </RoomBadge>
+          )}
+        </BrandGroup>
 
-        <ActionButton onClick={handleCopy} title="Copia link della stanza per invitare un amico">
-          {copied ? "✓ Copiato!" : "📋 Copia Link"}
-        </ActionButton>
+        <ButtonGroup>
+          {onOpenRooms && (
+            <ToolbarButton onClick={onOpenRooms} title="Lobby e stanze disponibili">
+              <DoorIcon size={14} />
+              <ButtonLabel>Stanze</ButtonLabel>
+            </ToolbarButton>
+          )}
 
-        <ActionButton onClick={handleOpenSecondWindow} title="Apri una seconda finestra nella stessa stanza">
-          🪟 Apri 2° Tab
-        </ActionButton>
+          <ToolbarButton
+            onClick={handleCopy}
+            $active={copied}
+            title="Copia link della stanza negli appunti"
+          >
+            {copied ? (
+              <>
+                <CheckIcon size={14} color="#3fb950" />
+                <ButtonLabel $copied>Copiato</ButtonLabel>
+              </>
+            ) : (
+              <>
+                <CopyIcon size={14} />
+                <ButtonLabel>Copia Link</ButtonLabel>
+              </>
+            )}
+          </ToolbarButton>
 
-        <ActionButton onClick={onOpenRules} title="Come giocare">
-          ℹ️ Regole
-        </ActionButton>
-      </ActionsSection>
-    </HeaderContainer>
+          <ToolbarButton
+            onClick={handleOpenSecondWindow}
+            title="Apri una seconda finestra nella stessa stanza"
+          >
+            <ExternalLinkIcon size={14} />
+            <ButtonLabel>2° Finestra</ButtonLabel>
+          </ToolbarButton>
+
+          <ToolbarButton
+            onClick={onOpenRules}
+            title="Regole e guida del gioco"
+          >
+            <HelpCircleIcon size={14} />
+            <ButtonLabel>Regole</ButtonLabel>
+          </ToolbarButton>
+        </ButtonGroup>
+      </NavContainer>
+    </NavWrapper>
   );
 }
 
@@ -61,68 +97,74 @@ Header.propTypes = {
   isPrivate: PropTypes.bool,
   isSpectator: PropTypes.bool,
   onOpenRules: PropTypes.func.isRequired,
-  onOpenRooms: PropTypes.func.isRequired,
+  onOpenRooms: PropTypes.func,
 };
 
-const HeaderContainer = styled.header`
+const NavWrapper = styled.header`
   width: 100%;
   max-width: 900px;
+  border-bottom: 1px solid #21262d;
+  margin-bottom: 0.85rem;
+`;
+
+const NavContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid #21262d;
-  margin-bottom: 0.85rem;
+  height: 52px;
+  padding: 0 0.25rem;
 
-  @media (max-width: 820px) {
+  @media (max-width: 640px) {
+    height: auto;
+    padding: 0.75rem 0.25rem;
     flex-direction: column;
-    gap: 0.75rem;
-    padding-bottom: 0.75rem;
+    align-items: stretch;
+    gap: 0.65rem;
   }
 `;
 
-const LogoSection = styled.div`
+const BrandGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
 `;
 
-const TitleText = styled.h1`
-  font-family: "Fredoka", cursive;
-  font-size: 2rem;
+const BrandTitle = styled.span`
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 0.5px;
   color: #f0f6fc;
-  margin: 0;
+  line-height: 1;
 `;
 
-const Badge = styled.span`
+const VersionBadge = styled.span`
   background: #161b22;
   border: 1px solid #30363d;
-  color: #58a6ff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  letter-spacing: 0.5px;
+  color: #8b949e;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  line-height: 1;
 `;
 
 const RoomBadge = styled.div`
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   background: #161b22;
   border: 1px solid #30363d;
-  border-radius: 6px;
-  padding: 0.25rem 0.65rem;
-  font-size: 0.8rem;
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
   color: #8b949e;
 
   strong {
     color: #f0f6fc;
     font-family: monospace;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
   }
 `;
 
@@ -132,8 +174,8 @@ const PrivateTag = styled.span`
   border: 1px solid #5e3a0c;
   font-size: 0.65rem;
   font-weight: 600;
-  padding: 0.1rem 0.35rem;
-  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
 `;
 
 const SpectatorTag = styled.span`
@@ -142,40 +184,54 @@ const SpectatorTag = styled.span`
   border: 1px solid #52378a;
   font-size: 0.65rem;
   font-weight: 600;
-  padding: 0.1rem 0.35rem;
-  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
 `;
 
-const ActionsSection = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
+
+  @media (max-width: 640px) {
+    justify-content: flex-start;
+  }
 `;
 
-const ActionButton = styled.button`
-  background: #161b22;
-  border: 1px solid #30363d;
-  color: #c9d1d9;
-  font-family: "Outfit", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 0.45rem 0.85rem;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.15s ease-in-out;
-  display: flex;
+const ToolbarButton = styled.button`
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  height: 32px;
+  padding: 0 0.75rem;
+  background: ${(props) => (props.$active ? "#122117" : "#161b22")};
+  border: 1px solid ${(props) => (props.$active ? "#238636" : "#30363d")};
+  border-radius: 6px;
+  color: ${(props) => (props.$active ? "#3fb950" : "#c9d1d9")};
+  font-family: "Outfit", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease-in-out;
 
   &:hover {
-    background: #21262d;
-    border-color: #8b949e;
-    color: #ffffff;
+    background: ${(props) => (props.$active ? "#122117" : "#21262d")};
+    border-color: ${(props) => (props.$active ? "#238636" : "#8b949e")};
+    color: ${(props) => (props.$active ? "#3fb950" : "#ffffff")};
   }
 
   &:active {
     background: #30363d;
+  }
+`;
+
+const ButtonLabel = styled.span`
+  color: ${(props) => (props.$copied ? "#3fb950" : "inherit")};
+
+  @media (max-width: 480px) {
+    font-size: 0.75rem;
   }
 `;
 

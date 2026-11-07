@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
+import { CopyIcon, CheckIcon, ExternalLinkIcon, HelpCircleIcon } from "./Icons";
 
 function Header({ onOpenRules }) {
   const [copied, setCopied] = useState(false);
@@ -16,26 +17,50 @@ function Header({ onOpenRules }) {
   };
 
   return (
-    <HeaderContainer>
-      <LogoSection>
-        <TitleText>SNAKEY</TitleText>
-        <Badge>1v1 ARENA</Badge>
-      </LogoSection>
+    <NavWrapper>
+      <NavContainer>
+        <BrandGroup>
+          <BrandTitle>Snakey</BrandTitle>
+          <VersionBadge>1v1</VersionBadge>
+        </BrandGroup>
 
-      <ActionsSection>
-        <ActionButton onClick={handleCopy} title="Copia link per invitare un amico">
-          {copied ? "✓ Copiato!" : "📋 Copia Link"}
-        </ActionButton>
+        <ButtonGroup>
+          <ToolbarButton
+            onClick={handleCopy}
+            $active={copied}
+            title="Copia link della partita negli appunti"
+          >
+            {copied ? (
+              <>
+                <CheckIcon size={14} color="#3fb950" />
+                <ButtonLabel $copied>Copiato</ButtonLabel>
+              </>
+            ) : (
+              <>
+                <CopyIcon size={14} />
+                <ButtonLabel>Copia Link</ButtonLabel>
+              </>
+            )}
+          </ToolbarButton>
 
-        <ActionButton onClick={handleOpenSecondWindow} title="Apri una seconda finestra per giocare contro te stesso">
-          🪟 Apri 2° Tab
-        </ActionButton>
+          <ToolbarButton
+            onClick={handleOpenSecondWindow}
+            title="Apri una seconda finestra per giocare in locale"
+          >
+            <ExternalLinkIcon size={14} />
+            <ButtonLabel>2° Finestra</ButtonLabel>
+          </ToolbarButton>
 
-        <ActionButton onClick={onOpenRules} title="Come giocare">
-          ℹ️ Regole
-        </ActionButton>
-      </ActionsSection>
-    </HeaderContainer>
+          <ToolbarButton
+            onClick={onOpenRules}
+            title="Guida e regole del gioco"
+          >
+            <HelpCircleIcon size={14} />
+            <ButtonLabel>Regole</ButtonLabel>
+          </ToolbarButton>
+        </ButtonGroup>
+      </NavContainer>
+    </NavWrapper>
   );
 }
 
@@ -43,79 +68,93 @@ Header.propTypes = {
   onOpenRules: PropTypes.func.isRequired,
 };
 
-const HeaderContainer = styled.header`
+const NavWrapper = styled.header`
   width: 100%;
   max-width: 900px;
+  border-bottom: 1px solid #21262d;
+  margin-bottom: 0.85rem;
+`;
+
+const NavContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid #21262d;
-  margin-bottom: 0.85rem;
+  height: 52px;
+  padding: 0 0.25rem;
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-bottom: 0.75rem;
+  @media (max-width: 540px) {
+    height: auto;
+    padding: 0.75rem 0.25rem;
+    gap: 0.65rem;
   }
 `;
 
-const LogoSection = styled.div`
+const BrandGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
 `;
 
-const TitleText = styled.h1`
-  font-family: "Fredoka", cursive;
-  font-size: 2rem;
+const BrandTitle = styled.span`
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 0.5px;
   color: #f0f6fc;
-  margin: 0;
+  line-height: 1;
 `;
 
-const Badge = styled.span`
+const VersionBadge = styled.span`
   background: #161b22;
   border: 1px solid #30363d;
-  color: #58a6ff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
+  color: #8b949e;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  line-height: 1;
   letter-spacing: 0.5px;
 `;
 
-const ActionsSection = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  gap: 0.45rem;
 `;
 
-const ActionButton = styled.button`
-  background: #161b22;
-  border: 1px solid #30363d;
-  color: #c9d1d9;
-  font-family: "Outfit", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 0.45rem 0.85rem;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.15s ease-in-out;
-  display: flex;
+const ToolbarButton = styled.button`
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  height: 32px;
+  padding: 0 0.75rem;
+  background: ${(props) => (props.$active ? "#122117" : "#161b22")};
+  border: 1px solid ${(props) => (props.$active ? "#238636" : "#30363d")};
+  border-radius: 6px;
+  color: ${(props) => (props.$active ? "#3fb950" : "#c9d1d9")};
+  font-family: "Outfit", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease-in-out;
 
   &:hover {
-    background: #21262d;
-    border-color: #8b949e;
-    color: #ffffff;
+    background: ${(props) => (props.$active ? "#122117" : "#21262d")};
+    border-color: ${(props) => (props.$active ? "#238636" : "#8b949e")};
+    color: ${(props) => (props.$active ? "#3fb950" : "#ffffff")};
   }
 
   &:active {
     background: #30363d;
+  }
+`;
+
+const ButtonLabel = styled.span`
+  color: ${(props) => (props.$copied ? "#3fb950" : "inherit")};
+
+  @media (max-width: 480px) {
+    font-size: 0.75rem;
   }
 `;
 

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
 import { sendMove } from "../gameEngine";
-import { GamepadIcon } from "./Icons";
+import { GamepadIcon, EyeIcon } from "./Icons";
 
 function Controls({ isSpectator }) {
   const [showDpad, setShowDpad] = useState(false);
@@ -11,7 +11,10 @@ function Controls({ isSpectator }) {
     return (
       <ControlsWrapper>
         <SpectatorBanner>
-          👁️ Sei in <strong>Modalità Spettatore</strong>. Goditi la sfida in tempo reale!
+          <EyeIcon size={14} color="#bc8cff" />
+          <span>
+            Sei in <strong>Modalità Spettatore</strong>. Goditi la sfida in tempo reale!
+          </span>
         </SpectatorBanner>
       </ControlsWrapper>
     );
@@ -81,6 +84,9 @@ const ControlsWrapper = styled.div`
 `;
 
 const SpectatorBanner = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   background: #161b22;
   border: 1px solid #30363d;
   color: #8b949e;

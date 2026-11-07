@@ -4,7 +4,6 @@ import PropTypes from "prop-types";
 import {
   CopyIcon,
   CheckIcon,
-  ExternalLinkIcon,
   HelpCircleIcon,
   DoorIcon,
 } from "./Icons";
@@ -24,21 +23,16 @@ function Header({ currentRoomId, isPrivate, isSpectator, onOpenRules, onOpenRoom
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleOpenSecondWindow = () => {
-    window.open(getShareUrl(), "_blank", "width=850,height=950");
-  };
-
   return (
     <NavWrapper>
       <NavContainer>
         <BrandGroup>
           <BrandTitle>Snakey</BrandTitle>
-          <VersionBadge>1v1</VersionBadge>
 
           {currentRoomId && (
             <RoomBadge title="Codice stanza attivo">
-              <span>Stanza:</span>
-              <strong>{currentRoomId}</strong>
+              <RoomLabel>Stanza:</RoomLabel>
+              <RoomCode>{currentRoomId}</RoomCode>
               {isPrivate && <PrivateTag>Privata</PrivateTag>}
               {isSpectator && <SpectatorTag>Spettatore</SpectatorTag>}
             </RoomBadge>
@@ -69,14 +63,6 @@ function Header({ currentRoomId, isPrivate, isSpectator, onOpenRules, onOpenRoom
                 <ButtonLabel>Copia Link</ButtonLabel>
               </>
             )}
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={handleOpenSecondWindow}
-            title="Apri una seconda finestra nella stessa stanza"
-          >
-            <ExternalLinkIcon size={14} />
-            <ButtonLabel>2° Finestra</ButtonLabel>
           </ToolbarButton>
 
           <ToolbarButton
@@ -114,7 +100,7 @@ const NavContainer = styled.div`
   height: 52px;
   padding: 0 0.25rem;
 
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     height: auto;
     padding: 0.75rem 0.25rem;
     flex-direction: column;
@@ -126,27 +112,16 @@ const NavContainer = styled.div`
 const BrandGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
 `;
 
 const BrandTitle = styled.span`
   font-family: "Fredoka", sans-serif;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: 0.5px;
   color: #f0f6fc;
-  line-height: 1;
-`;
-
-const VersionBadge = styled.span`
-  background: #161b22;
-  border: 1px solid #30363d;
-  color: #8b949e;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
   line-height: 1;
 `;
 
@@ -156,16 +131,19 @@ const RoomBadge = styled.div`
   gap: 0.35rem;
   background: #161b22;
   border: 1px solid #30363d;
-  border-radius: 4px;
-  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  padding: 0.2rem 0.55rem;
   font-size: 0.75rem;
-  color: #8b949e;
+`;
 
-  strong {
-    color: #f0f6fc;
-    font-family: monospace;
-    letter-spacing: 0.5px;
-  }
+const RoomLabel = styled.span`
+  color: #8b949e;
+`;
+
+const RoomCode = styled.strong`
+  color: #f0f6fc;
+  font-family: monospace;
+  letter-spacing: 0.5px;
 `;
 
 const PrivateTag = styled.span`
@@ -194,7 +172,7 @@ const ButtonGroup = styled.div`
   gap: 0.45rem;
   flex-wrap: wrap;
 
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     justify-content: flex-start;
   }
 `;
@@ -204,7 +182,7 @@ const ToolbarButton = styled.button`
   align-items: center;
   gap: 0.4rem;
   height: 32px;
-  padding: 0 0.75rem;
+  padding: 0 0.85rem;
   background: ${(props) => (props.$active ? "#122117" : "#161b22")};
   border: 1px solid ${(props) => (props.$active ? "#238636" : "#30363d")};
   border-radius: 6px;
@@ -229,10 +207,6 @@ const ToolbarButton = styled.button`
 
 const ButtonLabel = styled.span`
   color: ${(props) => (props.$copied ? "#3fb950" : "inherit")};
-
-  @media (max-width: 480px) {
-    font-size: 0.75rem;
-  }
 `;
 
 export default Header;

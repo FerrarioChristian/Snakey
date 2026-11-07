@@ -1,6 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
+import { EyeIcon } from "./Icons";
 
 function HUD({
   gameState,
@@ -64,7 +65,8 @@ function HUD({
           {isSpectator && <SpectatorPill>Spettatore</SpectatorPill>}
           {spectatorsCount > 0 && !isSpectator && (
             <SpectatorPill title="Utenti che stanno guardando questa partita">
-              👁️ {spectatorsCount}
+              <EyeIcon size={12} color="#bc8cff" />
+              <span>{spectatorsCount}</span>
             </SpectatorPill>
           )}
         </CenterHeaderRow>

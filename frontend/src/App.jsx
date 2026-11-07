@@ -191,13 +191,21 @@ function App() {
 }
 
 const MainContainer = styled.div`
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 1rem;
+  padding: 0 0.75rem 0.5rem 0.75rem;
   box-sizing: border-box;
   background-color: #0b0f17;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  @media (max-width: 600px) {
+    padding: 0 0.4rem 0.25rem 0.4rem;
+  }
 `;
 
 export default App;

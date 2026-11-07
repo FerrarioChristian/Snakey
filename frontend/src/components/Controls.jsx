@@ -5,7 +5,24 @@ import { sendMove } from "../gameEngine";
 import { GamepadIcon, EyeIcon } from "./Icons";
 
 function Controls({ isSpectator }) {
-  const [showDpad, setShowDpad] = useState(false);
+  // Mostra il D-pad per impostazione predefinita su dispositivi touch o mobile
+  const [showDpad, setShowDpad] = useState(() => {
+    if (typeof window !== "undefined") {
+      return (
+        window.innerWidth <= 768 ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0
+      );
+    }
+    return false;
+  });
+
+  const handleTouch = (direction) => (e) => {
+    if (e && e.cancelable) {
+      e.preventDefault();
+    }
+    sendMove(direction);
+  };
 
   if (isSpectator) {
     return (
@@ -37,28 +54,44 @@ function Controls({ isSpectator }) {
           title="Attiva i controlli virtuali per touch o mouse"
         >
           <GamepadIcon size={14} />
-          {showDpad ? "Nascondi D-Pad" : "D-Pad Virtuale"}
+          <span>{showDpad ? "Nascondi D-Pad" : "D-Pad Virtuale"}</span>
         </ToggleDpadButton>
       </DesktopHints>
 
       {showDpad && (
         <DpadContainer>
           <DpadRow>
-            <DpadBtn onClick={() => sendMove("ArrowUp")} aria-label="Su">
+            <DpadBtn
+              onTouchStart={handleTouch("ArrowUp")}
+              onClick={() => sendMove("ArrowUp")}
+              aria-label="Su"
+            >
               ▲
             </DpadBtn>
           </DpadRow>
           <DpadRow>
-            <DpadBtn onClick={() => sendMove("ArrowLeft")} aria-label="Sinistra">
+            <DpadBtn
+              onTouchStart={handleTouch("ArrowLeft")}
+              onClick={() => sendMove("ArrowLeft")}
+              aria-label="Sinistra"
+            >
               ◀
             </DpadBtn>
             <DpadCenterDot />
-            <DpadBtn onClick={() => sendMove("ArrowRight")} aria-label="Destra">
+            <DpadBtn
+              onTouchStart={handleTouch("ArrowRight")}
+              onClick={() => sendMove("ArrowRight")}
+              aria-label="Destra"
+            >
               ▶
             </DpadBtn>
           </DpadRow>
           <DpadRow>
-            <DpadBtn onClick={() => sendMove("ArrowDown")} aria-label="Giù">
+            <DpadBtn
+              onTouchStart={handleTouch("ArrowDown")}
+              onClick={() => sendMove("ArrowDown")}
+              aria-label="Giù"
+            >
               ▼
             </DpadBtn>
           </DpadRow>
@@ -78,9 +111,16 @@ const ControlsWrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.65rem;
-  margin-bottom: 1rem;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+  margin-bottom: 0.35rem;
+  flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
+    gap: 0.2rem;
+  }
 `;
 
 const SpectatorBanner = styled.div`
@@ -90,13 +130,18 @@ const SpectatorBanner = styled.div`
   background: #161b22;
   border: 1px solid #30363d;
   color: #8b949e;
-  font-size: 0.85rem;
-  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.85rem;
   border-radius: 6px;
   text-align: center;
 
   strong {
     color: #bc8cff;
+  }
+
+  @media (max-width: 600px) {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.6rem;
   }
 `;
 
@@ -110,7 +155,7 @@ const DesktopHints = styled.div`
   gap: 0.5rem;
 
   @media (max-width: 600px) {
-    justify-content: center;
+    display: none;
   }
 `;
 
@@ -169,33 +214,48 @@ const DpadContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.75rem;
+  gap: 0.25rem;
+  padding: 0.4rem;
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 8px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+
+  @media (max-width: 600px) {
+    padding: 0.25rem;
+    gap: 0.2rem;
+  }
 `;
 
 const DpadRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
+
+  @media (max-width: 600px) {
+    gap: 0.2rem;
+  }
 `;
 
 const DpadBtn = styled.button`
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   background: #21262d;
   border: 1px solid #30363d;
   border-radius: 6px;
   color: #58a6ff;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: pointer;
   user-select: none;
-  transition: all 0.1s ease;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: all 0.08s ease;
 
   &:hover {
     background: #30363d;
@@ -204,12 +264,25 @@ const DpadBtn = styled.button`
   &:active {
     background: #1f6feb;
     color: #ffffff;
+    transform: scale(0.96);
+  }
+
+  @media (max-width: 600px) {
+    width: 40px;
+    height: 40px;
+    font-size: 0.95rem;
+  }
+
+  @media (max-height: 720px) and (max-width: 600px) {
+    width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
   }
 `;
 
 const DpadCenterDot = styled.div`
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -220,6 +293,16 @@ const DpadCenterDot = styled.div`
     height: 6px;
     background: #30363d;
     border-radius: 50%;
+  }
+
+  @media (max-width: 600px) {
+    width: 40px;
+    height: 40px;
+  }
+
+  @media (max-height: 720px) and (max-width: 600px) {
+    width: 36px;
+    height: 36px;
   }
 `;
 

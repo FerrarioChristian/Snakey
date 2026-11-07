@@ -97,7 +97,14 @@ const ModalBox = styled.div`
   border-radius: 10px;
   width: 100%;
   max-width: 480px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
   padding: 1.5rem;
+
+  @media (max-width: 480px) {
+    padding: 1.1rem;
+  }
 `;
 
 const ModalHeader = styled.div`

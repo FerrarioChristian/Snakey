@@ -119,40 +119,61 @@ const ModalCard = styled.div`
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 12px;
-  padding: 2rem 2.25rem;
+  padding: 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 380px;
+  max-width: 340px;
   width: 90%;
+
+  @media (max-width: 600px) {
+    padding: 0.85rem 1rem;
+    max-width: 270px;
+    border-radius: 10px;
+  }
 `;
 
 const IconBadge = styled.div`
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 10px;
   background: #0d1117;
   border: 1px solid ${(props) => `${props.$color}40`};
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.65rem;
+
+  @media (max-width: 600px) {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 0.35rem;
+  }
 `;
 
 const ResultTitle = styled.h2`
   font-family: "Fredoka", sans-serif;
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: ${(props) => props.$themeColor};
   margin: 0;
+
+  @media (max-width: 600px) {
+    font-size: 1.25rem;
+  }
 `;
 
 const ResultSubtitle = styled.p`
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: #8b949e;
-  margin: 0.35rem 0 1.25rem 0;
-  line-height: 1.4;
+  margin: 0.25rem 0 1rem 0;
+  line-height: 1.35;
+
+  @media (max-width: 600px) {
+    font-size: 0.72rem;
+    margin: 0.15rem 0 0.5rem 0;
+  }
 `;
 
 const StatsContainer = styled.div`
@@ -163,8 +184,13 @@ const StatsContainer = styled.div`
   background: #0d1117;
   border: 1px solid #30363d;
   border-radius: 8px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1.5rem;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1.25rem;
+
+  @media (max-width: 600px) {
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.75rem;
+  }
 `;
 
 const StatBox = styled.div`
@@ -178,19 +204,31 @@ const StatLabel = styled.span`
   color: #8b949e;
   text-transform: uppercase;
   font-weight: 500;
+
+  @media (max-width: 600px) {
+    font-size: 0.65rem;
+  }
 `;
 
 const StatValue = styled.span`
   font-family: "Fredoka", sans-serif;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
   color: ${(props) => props.$color};
+
+  @media (max-width: 600px) {
+    font-size: 1.1rem;
+  }
 `;
 
 const StatDivider = styled.span`
   font-size: 0.875rem;
   font-weight: 600;
   color: #484f58;
+
+  @media (max-width: 600px) {
+    font-size: 0.75rem;
+  }
 `;
 
 const SpectatorActions = styled.div`
@@ -203,9 +241,9 @@ const PlayAgainButton = styled.button`
   color: #ffffff;
   border: 1px solid rgba(240, 246, 252, 0.1);
   font-family: "Outfit", sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  padding: 0.65rem 1.75rem;
+  padding: 0.55rem 1.5rem;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
@@ -222,6 +260,12 @@ const PlayAgainButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
     background: #30363d;
+  }
+
+  @media (max-width: 600px) {
+    font-size: 0.8rem;
+    padding: 0.45rem 1rem;
+    width: 100%;
   }
 `;
 
@@ -244,6 +288,11 @@ const SecondaryButton = styled.button`
     background: #30363d;
     color: #ffffff;
     border-color: #8b949e;
+  }
+
+  @media (max-width: 600px) {
+    font-size: 0.78rem;
+    padding: 0.45rem 0.85rem;
   }
 `;
 

@@ -60,7 +60,10 @@ function Header({ currentRoomId, isPrivate, isSpectator, onOpenRules, onOpenRoom
             ) : (
               <>
                 <CopyIcon size={14} />
-                <ButtonLabel>Copia Link</ButtonLabel>
+                <ButtonLabel>
+                  <DesktopText>Copia Link</DesktopText>
+                  <MobileText>Copia</MobileText>
+                </ButtonLabel>
               </>
             )}
           </ToolbarButton>
@@ -90,54 +93,72 @@ const NavWrapper = styled.header`
   width: 100%;
   max-width: 900px;
   border-bottom: 1px solid #21262d;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.6rem;
+  flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    margin-bottom: 0.35rem;
+  }
 `;
 
 const NavContainer = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 52px;
+  height: 48px;
   padding: 0 0.25rem;
 
   @media (max-width: 600px) {
-    height: auto;
-    padding: 0.75rem 0.25rem;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.65rem;
+    height: 40px;
+    padding: 0 0.15rem;
+    flex-direction: row;
+    gap: 0.35rem;
   }
 `;
 
 const BrandGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.55rem;
+  flex-wrap: nowrap;
+  min-width: 0;
 `;
 
 const BrandTitle = styled.span`
   font-family: "Fredoka", sans-serif;
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 0.5px;
   color: #f0f6fc;
   line-height: 1;
+
+  @media (max-width: 600px) {
+    font-size: 1.25rem;
+  }
 `;
 
 const RoomBadge = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 6px;
-  padding: 0.2rem 0.55rem;
+  padding: 0.15rem 0.45rem;
   font-size: 0.75rem;
+
+  @media (max-width: 600px) {
+    padding: 0.1rem 0.35rem;
+    font-size: 0.7rem;
+  }
 `;
 
 const RoomLabel = styled.span`
   color: #8b949e;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
 `;
 
 const RoomCode = styled.strong`
@@ -154,6 +175,10 @@ const PrivateTag = styled.span`
   font-weight: 600;
   padding: 0.05rem 0.3rem;
   border-radius: 3px;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
 `;
 
 const SpectatorTag = styled.span`
@@ -164,31 +189,35 @@ const SpectatorTag = styled.span`
   font-weight: 600;
   padding: 0.05rem 0.3rem;
   border-radius: 3px;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
 `;
 
 const ButtonGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex-shrink: 0;
 
   @media (max-width: 600px) {
-    justify-content: flex-start;
+    gap: 0.25rem;
   }
 `;
 
 const ToolbarButton = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  height: 32px;
-  padding: 0 0.85rem;
+  gap: 0.35rem;
+  height: 30px;
+  padding: 0 0.75rem;
   background: ${(props) => (props.$active ? "#122117" : "#161b22")};
   border: 1px solid ${(props) => (props.$active ? "#238636" : "#30363d")};
   border-radius: 6px;
   color: ${(props) => (props.$active ? "#3fb950" : "#c9d1d9")};
   font-family: "Outfit", sans-serif;
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -203,10 +232,30 @@ const ToolbarButton = styled.button`
   &:active {
     background: #30363d;
   }
+
+  @media (max-width: 600px) {
+    height: 28px;
+    padding: 0 0.45rem;
+    font-size: 0.75rem;
+    gap: 0.25rem;
+  }
 `;
 
 const ButtonLabel = styled.span`
   color: ${(props) => (props.$copied ? "#3fb950" : "inherit")};
+`;
+
+const DesktopText = styled.span`
+  @media (max-width: 480px) {
+    display: none;
+  }
+`;
+
+const MobileText = styled.span`
+  display: none;
+  @media (max-width: 480px) {
+    display: inline;
+  }
 `;
 
 export default Header;

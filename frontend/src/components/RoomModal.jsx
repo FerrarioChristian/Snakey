@@ -190,10 +190,18 @@ const ModalBox = styled.div`
   border-radius: 12px;
   width: 100%;
   max-width: 520px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
   padding: 1.75rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+
+  @media (max-width: 480px) {
+    padding: 1.15rem;
+    gap: 0.85rem;
+  }
 `;
 
 const ModalHeader = styled.div`

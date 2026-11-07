@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useRef } from "react";
 import styled from "styled-components";
 import PropTypes from "prop-types";
 import GameOverModal from "./GameOverModal";
+import { sendMove } from "../gameEngine";
 
 function Canvas({
   winner,
@@ -14,9 +15,40 @@ function Canvas({
   isSpectator,
 }) {
   const showCountdown = countdown !== null && countdown !== undefined;
+  const touchStartRef = useRef({ x: 0, y: 0 });
+
+  const handleTouchStart = (e) => {
+    if (isSpectator) return;
+    const touch = e.touches[0];
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  };
+
+  const handleTouchEnd = (e) => {
+    if (isSpectator) return;
+    if (!e.changedTouches || e.changedTouches.length === 0) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+
+    if (Math.max(absDx, absDy) < 22) return;
+
+    if (absDx > absDy) {
+      sendMove(dx > 0 ? "ArrowRight" : "ArrowLeft");
+    } else {
+      sendMove(dy > 0 ? "ArrowDown" : "ArrowUp");
+    }
+  };
 
   return (
-    <ArenaContainer>
+    <ArenaContainer
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <BezelFrame>
         {winner && (
           <GameOverModal
@@ -36,7 +68,7 @@ function Canvas({
               {countdown === 0 ? "VIA!" : countdown}
             </CountdownNumber>
             <CountdownSubtitle>
-              {countdown === 0 ? "Partita avviata!" : "Preparati con le frecce o WASD"}
+              {countdown === 0 ? "Partita avviata!" : "Controlli: D-Pad, touch o frecce"}
             </CountdownSubtitle>
           </CountdownOverlay>
         )}
@@ -65,8 +97,10 @@ const ArenaContainer = styled.div`
   position: relative;
   width: 100%;
   max-width: 900px;
-  flex: 1;
+  flex: 1 1 0%;
   min-height: 0;
+  min-width: 0;
+  touch-action: none;
 `;
 
 const BezelFrame = styled.div`
@@ -79,11 +113,10 @@ const BezelFrame = styled.div`
   overflow: hidden;
   background-color: #0d1117;
   height: 100%;
-  max-height: calc(100vh - 280px);
+  max-width: 100%;
   aspect-ratio: 1 / 1;
 
   @media (max-width: 768px) {
-    max-height: calc(100vh - 340px);
     border-radius: 6px;
   }
 `;
@@ -109,19 +142,28 @@ const CountdownOverlay = styled.div`
 
 const CountdownNumber = styled.div`
   font-family: "Fredoka", cursive;
-  font-size: 6rem;
+  font-size: 5rem;
   font-weight: 700;
   line-height: 1;
   color: ${(props) => (props.$isGo ? "#3fb950" : "#f0f6fc")};
   letter-spacing: 2px;
+
+  @media (max-width: 600px) {
+    font-size: 3.25rem;
+  }
 `;
 
 const CountdownSubtitle = styled.div`
   font-family: "Outfit", sans-serif;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 500;
   color: #8b949e;
   margin-top: 0.5rem;
+
+  @media (max-width: 600px) {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+  }
 `;
 
 export default Canvas;

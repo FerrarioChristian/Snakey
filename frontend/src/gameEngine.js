@@ -88,9 +88,9 @@ export const drawEmptyArena = () => {
   context.fillStyle = "#0d1117";
   context.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Griglia sottile (20x20 celle)
+  // Griglia sottile e visibile (20x20 celle)
   const size = canvas.width / 20;
-  context.strokeStyle = "rgba(255, 255, 255, 0.035)";
+  context.strokeStyle = "rgba(255, 255, 255, 0.075)";
   context.lineWidth = 1;
 
   for (let i = 0; i <= 20; i++) {
